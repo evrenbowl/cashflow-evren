@@ -1,0 +1,2705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Pencatatan & Laporan Hasil Penjualan</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js for Outlet Growth Chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS (XLSX) for Real Excel Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Futuristic Cyber Grid & Neon Glow Effects */
+    .cyber-grid-bg {
+      background-color: #030712;
+      background-image: 
+        radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 80%, rgba(6, 182, 212, 0.22), transparent 45%),
+        linear-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    }
+    .cyber-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      box-shadow: 0 0 40px rgba(6, 182, 212, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .neon-glow-emerald {
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.35);
+    }
+    .neon-glow-cyan {
+      box-shadow: 0 0 22px rgba(6, 182, 212, 0.35);
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverseSlow {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .orbit-ring-cw {
+      animation: spinSlow 14s linear infinite;
+    }
+    .orbit-ring-ccw {
+      animation: spinReverseSlow 10s linear infinite;
+    }
+    /* Android-like mobile frame & touch polish */
+    @media (min-width: 768px) {
+      .android-shell {
+        max-width: 480px;
+        margin: 1.5rem auto;
+        border-radius: 2.25rem;
+        border: 6px solid #1e293b;
+        box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
+        overflow: hidden;
+        min-height: calc(100vh - 3rem);
+      }
+    }
+    .android-tap:active {
+      transform: scale(0.985);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(1rem); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-animate {
+      animation: slideIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4"></div>
+
+  <!-- ==========================================
+       VIEW 1: PORTAL LOGIN / SWITCH ROLE SCREEN (FUTURISTIC HUD)
+       ========================================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-3 sm:p-4 cyber-grid-bg relative overflow-hidden">
+    <!-- Ambient Floating Orbs -->
+    <div class="pointer-events-none absolute top-10 left-1/4 w-64 h-64 bg-emerald-500/15 rounded-full blur-3xl"></div>
+    <div class="pointer-events-none absolute bottom-10 right-1/4 w-72 h-72 bg-cyan-500/15 rounded-full blur-3xl"></div>
+
+    <div class="max-w-md w-full cyber-card rounded-[2rem] overflow-hidden relative z-10">
+      <!-- Top Neon Accent Line -->
+      <div class="h-1 w-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500"></div>
+
+      <!-- Futuristic HUD Header -->
+      <div class="px-6 pt-5 pb-6 text-center relative overflow-hidden border-b border-cyan-500/20">
+        <div class="flex items-center justify-between text-[10px] font-mono tracking-widest text-cyan-300/80 mb-5 px-1">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
+            SYS.OS // V3.0
+          </span>
+          <span class="inline-flex items-center gap-1 text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+            <i data-lucide="cpu" class="w-3 h-3"></i>
+            <span>ANDROID HUD</span>
+          </span>
+        </div>
+
+        <!-- Futuristic Orbital Core Emblem -->
+        <div class="relative w-20 h-20 mx-auto mb-4 flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full border border-dashed border-cyan-400/50 orbit-ring-cw"></div>
+          <div class="absolute inset-1.5 rounded-full border border-emerald-400/40 orbit-ring-ccw"></div>
+          <div class="relative w-13 h-13 p-3 rounded-2xl bg-gradient-to-br from-emerald-500/25 via-cyan-500/20 to-blue-600/25 border border-cyan-400/50 text-cyan-300 neon-glow-cyan flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="w-7 h-7 stroke-current" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
+              <polyline points="7.5 14.5 10.5 11.5 13 13.5 16.5 9.5" />
+              <circle cx="16.5" cy="9.5" r="1.2" fill="currentColor" />
+            </svg>
+          </div>
+        </div>
+
+        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-200 to-emerald-300 tracking-wider uppercase">
+          CASHFLOW REPORT EVREN
+        </h1>
+        <p class="text-slate-400 text-xs mt-1.5 tracking-wide">Terminal Pencatatan Hasil Penjualan & Arus Kas Outlet</p>
+        
+        <!-- Connection Telemetry Badge -->
+        <div class="mt-4 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-950/80 border border-cyan-500/30 text-[11px] font-mono text-cyan-200 shadow-inner">
+          <span id="auth-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="auth-status-text">Menghubungkan ke server...</span>
+        </div>
+      </div>
+
+      <!-- Portal Selection Body -->
+      <div class="p-5 sm:p-7 space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <p class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-cyan-400/90">// PILIH AKSES PORTAL</p>
+            <span class="text-[10px] font-mono text-slate-500">AUTH_GATE</span>
+          </div>
+          
+          <!-- User / Penyetor Futuristic Card -->
+          <div class="rounded-2xl border border-emerald-500/30 hover:border-emerald-400/80 bg-slate-900/70 transition-all duration-200 shadow-lg hover:shadow-emerald-500/15 mb-3.5 overflow-hidden">
+            <button type="button" onclick="toggleUserLoginForm()" class="android-tap w-full text-left p-4 flex items-center justify-between hover:bg-emerald-500/10 transition-colors group">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-400/40 text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform neon-glow-emerald">
+                  <i data-lucide="scan-face" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 class="font-bold text-white text-sm group-hover:text-emerald-300 transition-colors">Penyetor</h2>
+                    <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">OUTLET</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-0.5">Login dengan Nama Penyetor & Nama Outlet</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-down" id="user-chevron" class="w-5 h-5 text-emerald-400/70 group-hover:text-emerald-300 transition-transform duration-200"></i>
+            </button>
+
+            <!-- User Login Form (Nama Penyetor & Nama Outlet) -->
+            <form id="user-login-form" onsubmit="handleUserLogin(event)" class="hidden px-4 pb-4 pt-3 border-t border-emerald-500/20 bg-slate-950/60 space-y-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-emerald-300 mb-1">Nama Penyetor <span class="text-rose-400">*</span></label>
+                <div class="relative">
+                  <i data-lucide="user-check" class="w-4 h-4 text-emerald-400/70 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="login-depositor-name" placeholder="Ketik nama penyetor..." required class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-slate-900/90 text-white placeholder-slate-500 border border-emerald-500/35 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-emerald-300 mb-1">Nama Outlet <span class="text-rose-400">*</span></label>
+                <div class="relative">
+                  <i data-lucide="radar" class="w-4 h-4 text-emerald-400/70 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="login-outlet-name" placeholder="Ketik nama outlet..." required class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-slate-900/90 text-white placeholder-slate-500 border border-emerald-500/35 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400" />
+                </div>
+              </div>
+              <button type="submit" class="android-tap w-full py-2.5 px-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2">
+                <span>Masuk sebagai Penyetor</span>
+                <i data-lucide="zap" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+
+          <!-- Checker Portal Futuristic Card -->
+          <div class="rounded-2xl border border-cyan-500/30 hover:border-cyan-400/80 bg-slate-900/70 overflow-hidden transition-all duration-200 shadow-lg hover:shadow-cyan-500/15" id="admin-login-box">
+            <button type="button" onclick="toggleAdminPinForm()" class="android-tap w-full text-left p-4 flex items-center justify-between hover:bg-cyan-500/10 transition-colors group">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-400/40 text-cyan-400 flex items-center justify-center group-hover:scale-105 transition-transform neon-glow-cyan">
+                  <i data-lucide="shield-ellipsis" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 class="font-bold text-white text-sm group-hover:text-cyan-300 transition-colors">Checker</h2>
+                    <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">CORE</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-0.5">Monitoring laporan, persetujuan edit & ekspor Excel</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-down" id="admin-chevron" class="w-5 h-5 text-cyan-400/70 group-hover:text-cyan-300 transition-transform duration-200"></i>
+            </button>
+
+            <!-- Checker PIN Form -->
+            <form id="admin-pin-form" onsubmit="handleAdminLogin(event)" class="hidden px-4 pb-4 pt-3 border-t border-cyan-500/20 bg-slate-950/60">
+              <label class="block text-[11px] font-semibold text-cyan-300 mb-1.5">Kode Otorisasi PIN Checker / Admin</label>
+              <div class="flex gap-2">
+                <input type="password" id="admin-pin-input" maxlength="8" placeholder="PIN (1234 / 2222)" class="flex-1 px-3.5 py-2.5 text-sm bg-slate-900/90 text-cyan-200 placeholder-slate-500 border border-cyan-500/35 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400 tracking-[0.3em] font-mono font-bold text-center" required />
+                <button type="submit" class="android-tap px-4 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 text-xs font-extrabold uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-cyan-500/25 flex items-center gap-1.5">
+                  <span>Akses</span>
+                  <i data-lucide="key-round" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-2 flex items-center gap-1.5">
+                <i data-lucide="terminal" class="w-3.5 h-3.5 text-cyan-400"></i>
+                PIN <strong class="text-cyan-300 font-mono">1234</strong> (Admin Full) • PIN <strong class="text-emerald-300 font-mono">2222</strong> (Checker Penjualan Saja).
+              </p>
+            </form>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800/90 flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <span class="inline-flex items-center gap-1.5 text-emerald-400/90">
+            <i data-lucide="radio" class="w-3 h-3"></i>
+            QUANTUM CLOUD SYNC
+          </span>
+          <span id="display-session-id" class="text-cyan-300/80">ID: Memuat...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       VIEW 2: MAIN APPLICATION SHELL
+       ========================================== -->
+  <div id="app-shell" class="android-shell hidden min-h-screen flex flex-col bg-slate-50 w-full">
+    
+    <!-- Top Navbar (Futuristic Android App Bar) -->
+    <header class="sticky top-0 z-30 bg-slate-950 text-white border-b border-cyan-500/25 shadow-md">
+      <div class="px-4 h-15 py-2.5 flex items-center justify-between gap-2">
+        <!-- Brand & Active Role Indicator -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="nav-brand-icon" class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-500 text-slate-950 flex items-center justify-center shadow-md shadow-emerald-500/25 shrink-0">
+            <i data-lucide="cpu" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-bold text-white text-xs tracking-wider truncate">CASHFLOW REPORT EVREN</span>
+              <span id="active-role-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                PENYETOR
+              </span>
+            </div>
+            <p class="text-[10px] font-mono text-cyan-300/75 truncate">MOBILE TERMINAL</p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Quick Role Switcher -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="quickSwitchRole()" id="btn-quick-switch" class="android-tap inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-cyan-300 transition-colors border border-cyan-500/30">
+            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+            <span id="btn-quick-switch-text">Checker</span>
+          </button>
+          <button type="button" onclick="logoutToHome()" title="Kembali ke Halaman Pilih Portal" class="android-tap p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 transition-colors border border-slate-800 hover:border-rose-500/30">
+            <i data-lucide="power" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 w-full px-3.5 py-4 pb-24 space-y-5 overflow-x-hidden">
+      
+      <!-- ==========================================
+           PORTAL USER (PENYETOR / OUTLET)
+           ========================================== -->
+      <section id="portal-user-view" class="hidden space-y-5">
+        <!-- Active User Session Banner -->
+        <div class="bg-white rounded-2xl border border-emerald-200/80 shadow-2xs px-3.5 py-3 flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] min-w-0">
+            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 truncate max-w-[140px]">
+              <i data-lucide="user-check" class="w-3 h-3 shrink-0"></i>
+              <strong id="session-depositor-label" class="truncate">-</strong>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full font-semibold bg-teal-50 text-teal-800 border border-teal-200 truncate max-w-[140px]">
+              <i data-lucide="store" class="w-3 h-3 shrink-0"></i>
+              <strong id="session-outlet-label" class="truncate">-</strong>
+            </span>
+          </div>
+          <button type="button" onclick="openUserLoginSwitcher()" class="android-tap shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors">
+            <i data-lucide="users" class="w-3.5 h-3.5"></i>
+            <span>Ganti</span>
+          </button>
+        </div>
+
+        <div class="space-y-5">
+          
+          <!-- Form Input Laporan Penjualan Harian -->
+          <div id="user-input-card" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+            <div class="p-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
+              <div class="flex items-center gap-2.5">
+                <div class="p-2 bg-white/15 rounded-xl backdrop-blur-sm">
+                  <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-bold">Input Laporan Penjualan</h2>
+                  <p class="text-[11px] text-emerald-100">Lengkapi data setoran harian outlet dengan teliti</p>
+                </div>
+              </div>
+            </div>
+
+            <form id="user-sales-form" onsubmit="handleCreateSales(event)" class="p-4 space-y-3.5">
+              
+              <!-- Tanggal Transaksi -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Transaksi <span class="text-rose-500">*</span></label>
+                <div class="relative">
+                  <input type="date" id="input-date" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium text-slate-800" />
+                </div>
+              </div>
+
+              <!-- Nama Penyetor & Nama Outlet (Terkunci / Tidak Bisa Diedit) -->
+              <div class="grid grid-cols-1 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penyetor <span class="text-slate-400 font-normal">(Terkunci)</span></label>
+                  <input type="text" id="input-depositor" placeholder="Ketik nama penyetor..." readonly aria-readonly="true" required class="w-full px-3.5 py-2.5 text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-600 font-medium cursor-not-allowed select-none focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Outlet <span class="text-slate-400 font-normal">(Terkunci)</span></label>
+                  <input type="text" id="input-outlet" placeholder="Ketik nama outlet..." readonly aria-readonly="true" required class="w-full px-3.5 py-2.5 text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-600 font-medium cursor-not-allowed select-none focus:outline-none" />
+                </div>
+              </div>
+
+              <!-- Penghasilan Cash & QRIS -->
+              <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-3">
+                <div class="flex items-center justify-between">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                    <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+                    <span>Bagian 1: Penghasilan</span>
+                  </p>
+                  <span class="text-[10px] font-medium text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full">Cash + QRIS</span>
+                </div>
+                <div class="grid grid-cols-1 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Penghasilan Cash <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+                      <input type="text" inputmode="numeric" id="input-cash" placeholder="0" required oninput="handleCurrencyInput(this); calculateUserTotals();" class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-semibold text-slate-800 text-right" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Penghasilan QRIS <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+                      <input type="text" inputmode="numeric" id="input-qris" placeholder="0" required oninput="handleCurrencyInput(this); calculateUserTotals();" class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-semibold text-slate-800 text-right" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Total Penghasilan Highlight Box -->
+                <div class="p-3 rounded-xl bg-emerald-600 text-white flex items-center justify-between shadow-sm">
+                  <div>
+                    <span class="text-xs font-semibold text-emerald-50 block">Total Penghasilan</span>
+                    <span class="text-[10px] text-emerald-200">Akumulasi Cash + QRIS</span>
+                  </div>
+                  <span id="calc-total-income" class="text-lg font-extrabold tracking-tight">Rp 0</span>
+                </div>
+              </div>
+
+              <!-- Housebank & Pengeluaran Operasional -->
+              <div class="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-3">
+                <div class="flex items-center justify-between">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+                    <i data-lucide="safe" class="w-3.5 h-3.5"></i>
+                    <span>Bagian 2: Housebank & Pengeluaran</span>
+                  </p>
+                  <span class="text-[10px] font-medium text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Terpisah</span>
+                </div>
+                
+                <div class="grid grid-cols-1 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Housebank / Kas Awal</label>
+                    <div class="relative">
+                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+                      <input type="text" inputmode="numeric" id="input-housebank" placeholder="0" oninput="handleCurrencyInput(this); calculateUserTotals();" class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 font-semibold text-slate-800 text-right" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pengeluaran Operasional</label>
+                    <div class="relative">
+                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+                      <input type="text" inputmode="numeric" id="input-expense" placeholder="0" oninput="handleCurrencyInput(this); calculateUserTotals();" class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 font-semibold text-rose-600 text-right" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Keterangan Pengeluaran -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Pengeluaran <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                  <input type="text" id="input-expense-note" placeholder="Contoh: Beli es batu, plastik, gas LPG..." class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500" />
+                </div>
+
+                <!-- Total Housebank Highlight Box -->
+                <div class="p-3 rounded-xl bg-slate-900 text-white flex items-center justify-between shadow-inner">
+                  <div>
+                    <span class="text-xs font-semibold text-slate-100 block">Total Housebank</span>
+                    <span class="text-[10px] text-slate-400">Housebank - Pengeluaran</span>
+                  </div>
+                  <span id="calc-total-housebank" class="text-base font-extrabold text-amber-400">Rp 0</span>
+                </div>
+              </div>
+
+              <!-- Submit Button -->
+              <button type="submit" id="btn-submit-sales" class="android-tap w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm rounded-2xl shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Simpan & Kirim Laporan</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Riwayat Laporan User -->
+          <div id="user-history-card" class="space-y-3">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4">
+              <div class="flex flex-col gap-3 mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="history" class="w-5 h-5 text-emerald-600"></i>
+                    Riwayat Laporan Penjualan Saya
+                  </h2>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Khusus riwayat laporan Anda. Klik <strong class="text-slate-700">Ajukan Edit</strong> jika ada perubahan.</p>
+                </div>
+                <div class="relative w-full">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="user-search-input" oninput="renderUserHistory()" placeholder="Cari tanggal / outlet / penyetor..." class="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+              </div>
+
+              <!-- List Container -->
+              <div id="user-history-list" class="space-y-3 max-h-[600px] overflow-y-auto pr-0.5">
+                <!-- Populated dynamically via JS -->
+                <div class="text-center py-12 text-slate-400">
+                  <i data-lucide="loader-2" class="w-8 h-8 mx-auto animate-spin mb-2 text-emerald-500"></i>
+                  <p class="text-sm">Memuat riwayat laporan...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- ==========================================
+           PORTAL CHECKER / KEUANGAN
+           ========================================== -->
+      <section id="portal-admin-view" class="hidden space-y-5">
+        
+        <!-- Checker Header & Navigation Tabs -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h1 id="checker-dashboard-title" class="text-lg font-bold text-slate-900">Dashboard Checker Penjualan</h1>
+              <p id="checker-dashboard-subtitle" class="text-[11px] text-slate-500 mt-0.5">Pantau arus kas outlet, persetujuan edit, dan ekspor Excel.</p>
+            </div>
+            <span id="checker-access-mode-pill" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200">FULL AKSES</span>
+          </div>
+
+          <!-- Sub-navigation Tabs -->
+          <div id="checker-tabs-container" class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+            <button type="button" onclick="switchAdminTab('sales')" id="tab-btn-sales" class="admin-tab-btn px-2 py-2 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 bg-white text-blue-700 shadow-sm">
+              <i data-lucide="table" class="w-3.5 h-3.5 shrink-0"></i>
+              <span class="truncate">Penjualan</span>
+            </button>
+            <button type="button" onclick="switchAdminTab('approvals')" id="tab-btn-approvals" class="admin-tab-btn px-2 py-2 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 text-slate-600 hover:text-slate-900">
+              <i data-lucide="git-pull-request" class="w-3.5 h-3.5 shrink-0"></i>
+              <span class="truncate">Persetujuan</span>
+              <span id="pending-approval-badge" class="hidden px-1.5 py-0.2 text-[10px] font-bold bg-amber-500 text-white rounded-full">0</span>
+            </button>
+            <button type="button" onclick="switchAdminTab('logs')" id="tab-btn-logs" class="admin-tab-btn px-2 py-2 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 text-slate-600 hover:text-slate-900">
+              <i data-lucide="scroll-text" class="w-3.5 h-3.5 shrink-0"></i>
+              <span class="truncate">Log</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: DATA PENJUALAN & KPI -->
+        <div id="admin-tab-sales" class="space-y-4">
+          
+          <!-- Filter & Search Bar + Export Excel -->
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full truncate">
+                <i data-lucide="calendar-check" class="w-3.5 h-3.5 shrink-0"></i>
+                <span id="admin-today-indicator" class="truncate">Laporan Hari Ini</span>
+              </div>
+              <button type="button" onclick="showOnlyTodayAdmin()" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 shrink-0">
+                Hari Ini
+              </button>
+            </div>
+            <div class="grid grid-cols-1 gap-3">
+              
+              <!-- Start & End Date -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Tanggal</label>
+                  <input type="date" id="filter-start-date" onchange="applyAdminFilters()" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
+                  <input type="date" id="filter-end-date" onchange="applyAdminFilters()" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+
+              <!-- Search Outlet / Penyetor -->
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cari Outlet / Penyetor</label>
+                <div class="relative">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="filter-search-text" oninput="applyAdminFilters()" placeholder="Ketik outlet atau nama..." class="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+
+              <!-- Action Buttons: Reset & Download Excel -->
+              <div class="flex items-center gap-2 pt-0.5">
+                <button type="button" onclick="resetAdminFilters()" class="android-tap px-3 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl border border-slate-200 transition-colors flex items-center justify-center gap-1.5" title="Reset Filter">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                  <span>Reset</span>
+                </button>
+                <button type="button" onclick="exportToExcel()" class="android-tap flex-1 px-3.5 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-1.5">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                  <span>Download Excel</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Summary Cards -->
+          <div class="grid grid-cols-2 gap-3">
+            <!-- Kartu 1: Total Cash -->
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-200/80">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-semibold text-emerald-700">Total Cash</span>
+                <div class="p-1 bg-emerald-50 text-emerald-600 rounded-lg">
+                  <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
+                </div>
+              </div>
+              <div id="kpi-total-cash" class="text-sm font-bold text-slate-900 truncate">Rp 0</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Tunai</div>
+            </div>
+
+            <!-- Kartu 2: Total QRIS -->
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-200/80">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-semibold text-emerald-700">Total QRIS</span>
+                <div class="p-1 bg-purple-50 text-purple-600 rounded-lg">
+                  <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                </div>
+              </div>
+              <div id="kpi-total-qris" class="text-sm font-bold text-slate-900 truncate">Rp 0</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Non-Tunai</div>
+            </div>
+
+            <!-- Kartu 3: Total Penghasilan -->
+            <div class="col-span-2 bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-sm">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-semibold text-emerald-100">Total Penghasilan</span>
+                <div class="p-1.5 bg-white/15 rounded-lg">
+                  <i data-lucide="trending-up" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpi-total-income" class="text-lg font-extrabold tracking-tight">Rp 0</div>
+              <div class="text-[11px] text-emerald-100 mt-0.5">Akumulasi Total Cash + Total QRIS</div>
+            </div>
+
+            <!-- Kartu 4: Total Housebank -->
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-amber-200/80">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-semibold text-amber-800">Housebank</span>
+                <div class="p-1 bg-amber-50 text-amber-600 rounded-lg">
+                  <i data-lucide="safe" class="w-3.5 h-3.5"></i>
+                </div>
+              </div>
+              <div id="kpi-total-housebank" class="text-sm font-bold text-slate-900 truncate">Rp 0</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Kas Awal</div>
+            </div>
+
+            <!-- Kartu 5: Total Pengeluaran -->
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-amber-200/80">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-semibold text-rose-700">Pengeluaran</span>
+                <div class="p-1 bg-rose-50 text-rose-600 rounded-lg">
+                  <i data-lucide="arrow-down-circle" class="w-3.5 h-3.5"></i>
+                </div>
+              </div>
+              <div id="kpi-total-expense" class="text-sm font-bold text-rose-600 truncate">Rp 0</div>
+              <div class="text-[10px] text-slate-500 mt-0.5 truncate">HB Net: <strong id="kpi-total-hb-net" class="text-slate-800">Rp 0</strong></div>
+            </div>
+          </div>
+
+          <!-- Grafik Pertumbuhan per Outlet -->
+          <div id="outlet-growth-card" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+            <div class="space-y-2.5 mb-3">
+              <div>
+                <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                  <i data-lucide="line-chart" class="w-4 h-4 text-blue-600"></i>
+                  <span>Grafik Pertumbuhan per Outlet</span>
+                </h3>
+                <p id="outlet-growth-subtitle" class="text-[11px] text-slate-500 mt-0.5">Perbandingan capaian & pergerakan tiap outlet sesuai filter aktif</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="outlet-growth-metric" class="text-xs font-semibold text-slate-600 shrink-0">Metrik:</label>
+                <select id="outlet-growth-metric" onchange="renderOutletGrowthChart()" class="w-full px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800">
+                  <option value="totalIncome">Total Penghasilan</option>
+                  <option value="cash">Cash</option>
+                  <option value="qris">QRIS</option>
+                  <option value="totalHousebank">Total Housebank</option>
+                </select>
+              </div>
+            </div>
+            <div class="relative h-60 w-full">
+              <canvas id="outletGrowthChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Sales Data Table -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <h3 class="font-bold text-sm sm:text-base text-slate-800">Rincian Laporan Hasil Penjualan</h3>
+                <div class="hidden sm:flex items-center gap-2 text-[11px]">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">Grup Penghasilan</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-medium">Grup Housebank & Pengeluaran</span>
+                </div>
+              </div>
+              <span id="admin-table-count" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">0 data</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider">
+                    <th colspan="2" class="py-2 px-4 bg-slate-50 text-slate-500 border-r border-slate-200">Identitas Laporan</th>
+                  <th colspan="3" class="py-2 px-4 bg-emerald-50/90 text-emerald-800 text-center border-r border-emerald-200">Kelompok Penghasilan</th>
+                  <th colspan="3" class="py-2 px-4 bg-amber-50/90 text-amber-900 text-center border-r border-amber-200">Kelompok Housebank & Pengeluaran</th>
+                  <th id="admin-th-control-group" colspan="2" class="py-2 px-4 bg-slate-50 text-slate-500 text-center">Kontrol</th>
+                </tr>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <th class="py-3 px-4">Tanggal</th>
+                  <th class="py-3 px-4 border-r border-slate-200">Outlet & Penyetor</th>
+                  <th class="py-3 px-4 text-right bg-emerald-50/40 text-emerald-900">Cash</th>
+                  <th class="py-3 px-4 text-right bg-emerald-50/40 text-emerald-900">QRIS</th>
+                  <th class="py-3 px-4 text-right bg-emerald-100/60 text-emerald-950 border-r border-emerald-200">Total Penghasilan</th>
+                  <th class="py-3 px-4 text-right bg-amber-50/40 text-amber-900">Housebank</th>
+                  <th class="py-3 px-4 text-right bg-amber-50/40 text-amber-900">Pengeluaran</th>
+                  <th class="py-3 px-4 text-right bg-amber-100/60 text-amber-950 border-r border-amber-200">Total Housebank</th>
+                  <th class="admin-th-control-col py-3 px-4 text-center">Status</th>
+                  <th class="admin-th-control-col py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+                <tbody id="admin-sales-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PERSETUJUAN EDIT DATA (APPROVAL WORKFLOW) -->
+        <div id="admin-tab-approvals" class="hidden space-y-4">
+          <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Pengajuan Perubahan Data (Approval)</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Tinjau perbandingan data lama dan data baru sebelum menyetujui perubahan.</p>
+              </div>
+              <span id="approval-summary-count" class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-800">0 Menunggu</span>
+            </div>
+
+            <div id="admin-approvals-list" class="space-y-4">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: LOG AKTIVITAS (AUDIT TRAIL) -->
+        <div id="admin-tab-logs" class="hidden space-y-4">
+          <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Log Aktivitas Sistem (Audit Trail)</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Rekam jejak kronologis setiap input, pengajuan edit, persetujuan, dan ekspor laporan.</p>
+              </div>
+              <span class="text-xs text-slate-400 flex items-center gap-1">
+                <i data-lucide="shield" class="w-3.5 h-3.5 text-blue-500"></i>
+                Tercatat Otomatis
+              </span>
+            </div>
+
+            <div id="admin-logs-list" class="space-y-3 max-h-[650px] overflow-y-auto pr-1">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Android Bottom Navigation Bar -->
+    <nav id="android-bottom-nav" class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg">
+      <div id="bottom-nav-user" class="max-w-[480px] mx-auto grid grid-cols-2 h-16 px-2 items-center">
+        <button type="button" onclick="scrollToUserSection('user-input-card', 'bnav-user-input')" id="bnav-user-input" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-emerald-600 font-semibold transition-colors">
+          <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+          <span class="text-[11px]">Input Data</span>
+        </button>
+        <button type="button" onclick="scrollToUserSection('user-history-card', 'bnav-user-history')" id="bnav-user-history" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-500 font-medium transition-colors">
+          <i data-lucide="history" class="w-5 h-5"></i>
+          <span class="text-[11px]">Riwayat Saya</span>
+        </button>
+      </div>
+
+      <div id="bottom-nav-admin" class="hidden max-w-[480px] mx-auto grid grid-cols-3 h-16 px-2 items-center">
+        <button type="button" onclick="switchAdminTab('sales'); syncAndroidBottomNav('sales')" id="bnav-admin-sales" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-blue-600 font-semibold transition-colors">
+          <i data-lucide="table" class="w-5 h-5"></i>
+          <span class="text-[10px]">Penjualan</span>
+        </button>
+        <button type="button" onclick="switchAdminTab('approvals'); syncAndroidBottomNav('approvals')" id="bnav-admin-approvals" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-500 font-medium transition-colors">
+          <i data-lucide="git-pull-request" class="w-5 h-5"></i>
+          <span class="text-[10px]">Persetujuan</span>
+        </button>
+        <button type="button" onclick="switchAdminTab('logs'); syncAndroidBottomNav('logs')" id="bnav-admin-logs" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-500 font-medium transition-colors">
+          <i data-lucide="scroll-text" class="w-5 h-5"></i>
+          <span class="text-[10px]">Log</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==========================================
+       MODAL 1: USER AJUKAN EDIT DATA
+       ========================================== -->
+  <div id="modal-request-edit" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 my-8">
+      <div class="px-6 py-4 bg-amber-500 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="edit-3" class="w-5 h-5"></i>
+          <h3 class="font-bold text-base">Ajukan Perubahan (Edit) Data</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-request-edit')" class="p-1 rounded-lg hover:bg-white/20 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="form-request-edit" onsubmit="submitEditRequest(event)" class="p-6 space-y-4">
+        <input type="hidden" id="edit-req-sale-id" />
+        
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+          <span>Perubahan data tidak langsung diterapkan. Pengajuan akan diperiksa dan disetujui terlebih dahulu oleh <strong>Admin</strong>.</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Transaksi</label>
+          <input type="date" id="edit-req-date" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penyetor <span class="text-slate-400 font-normal">(Terkunci)</span></label>
+            <input type="text" id="edit-req-depositor" readonly aria-readonly="true" required class="w-full px-3 py-2 text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-600 font-medium cursor-not-allowed select-none focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Outlet <span class="text-slate-400 font-normal">(Terkunci)</span></label>
+            <input type="text" id="edit-req-outlet" readonly aria-readonly="true" required class="w-full px-3 py-2 text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-600 font-medium cursor-not-allowed select-none focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Bagian 1: Penghasilan -->
+        <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Bagian 1: Penghasilan</span>
+            <span class="text-[11px] font-bold text-emerald-700">Total: <span id="edit-req-total-income">Rp 0</span></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Penghasilan Cash (Rp)</label>
+              <input type="text" inputmode="numeric" id="edit-req-cash" required oninput="handleCurrencyInput(this); calculateEditReqTotals();" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-right font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Penghasilan QRIS (Rp)</label>
+              <input type="text" inputmode="numeric" id="edit-req-qris" required oninput="handleCurrencyInput(this); calculateEditReqTotals();" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-right font-semibold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bagian 2: Housebank & Pengeluaran -->
+        <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Bagian 2: Housebank & Pengeluaran</span>
+            <span class="text-[11px] font-bold text-amber-800">Total Housebank: <span id="edit-req-total-housebank">Rp 0</span></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Housebank (Rp)</label>
+              <input type="text" inputmode="numeric" id="edit-req-housebank" oninput="handleCurrencyInput(this); calculateEditReqTotals();" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-right font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Pengeluaran (Rp)</label>
+              <input type="text" inputmode="numeric" id="edit-req-expense" oninput="handleCurrencyInput(this); calculateEditReqTotals();" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-right font-semibold text-rose-600" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Pengeluaran</label>
+            <input type="text" id="edit-req-expense-note" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Alasan Pengajuan Edit <span class="text-rose-500">*</span></label>
+          <textarea id="edit-req-reason" rows="2" required placeholder="Jelaskan alasan perubahan data (misal: Salah ketik nominal QRIS)..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-request-edit')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-sm transition-colors flex items-center gap-1.5">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span>Kirim Pengajuan Edit</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 2: ADMIN DIRECT EDIT DATA
+       ========================================== -->
+  <div id="modal-admin-edit" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 my-8">
+      <div class="px-6 py-4 bg-blue-600 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          <h3 class="font-bold text-base">Edit Langsung Data (Admin)</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-admin-edit')" class="p-1 rounded-lg hover:bg-white/20 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="form-admin-edit" onsubmit="submitAdminDirectEdit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="admin-edit-sale-id" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Transaksi</label>
+          <input type="date" id="admin-edit-date" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penyetor <span class="text-slate-400 font-normal">(Terkunci)</span></label>
+            <input type="text" id="admin-edit-depositor" readonly aria-readonly="true" required class="w-full px-3 py-2 text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-600 font-medium cursor-not-allowed select-none focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Outlet <span class="text-slate-400 font-normal">(Terkunci)</span></label>
+            <input type="text" id="admin-edit-outlet" readonly aria-readonly="true" required class="w-full px-3 py-2 text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-600 font-medium cursor-not-allowed select-none focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Bagian 1: Penghasilan -->
+        <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Bagian 1: Penghasilan</span>
+            <span class="text-[11px] font-bold text-emerald-700">Total: <span id="admin-edit-total-income">Rp 0</span></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Penghasilan Cash (Rp)</label>
+              <input type="text" inputmode="numeric" id="admin-edit-cash" required oninput="handleCurrencyInput(this); calculateAdminEditTotals();" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-right font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Penghasilan QRIS (Rp)</label>
+              <input type="text" inputmode="numeric" id="admin-edit-qris" required oninput="handleCurrencyInput(this); calculateAdminEditTotals();" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-right font-semibold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bagian 2: Housebank & Pengeluaran -->
+        <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Bagian 2: Housebank & Pengeluaran</span>
+            <span class="text-[11px] font-bold text-amber-800">Total Housebank: <span id="admin-edit-total-housebank">Rp 0</span></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Housebank (Rp)</label>
+              <input type="text" inputmode="numeric" id="admin-edit-housebank" oninput="handleCurrencyInput(this); calculateAdminEditTotals();" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-right font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Pengeluaran (Rp)</label>
+              <input type="text" inputmode="numeric" id="admin-edit-expense" oninput="handleCurrencyInput(this); calculateAdminEditTotals();" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-right font-semibold text-rose-600" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Pengeluaran</label>
+            <input type="text" id="admin-edit-expense-note" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-admin-edit')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition-colors">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 3: CUSTOM CONFIRM DELETE (NO NATIVE CONFIRM)
+       ========================================== -->
+  <div id="modal-confirm-delete" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-base text-slate-900">Hapus Data Penjualan?</h3>
+        <p id="delete-confirm-desc" class="text-xs text-slate-500 mt-1">Tindakan ini permanen dan akan tercatat dalam Log Aktivitas Admin.</p>
+      </div>
+      <input type="hidden" id="delete-target-id" />
+      <div class="flex items-center gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-confirm-delete')" class="flex-1 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">Batal</button>
+        <button type="button" onclick="executeDeleteSale()" class="flex-1 py-2.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition-colors">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 4: QUICK SWITCH TO ADMIN PIN PROMPT
+       ========================================== -->
+  <div id="modal-quick-admin" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="p-2 bg-blue-100 text-blue-600 rounded-xl">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-bold text-base text-slate-900">Verifikasi PIN Admin</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-quick-admin')" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="handleQuickAdminVerify(event)" class="space-y-3">
+        <p class="text-xs text-slate-500">PIN <strong>1234</strong> (Admin Full) atau PIN <strong>2222</strong> (User Checker Penjualan Saja).</p>
+        <input type="password" id="quick-admin-pin" maxlength="8" placeholder="PIN (1234 / 2222)" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none tracking-widest font-bold text-center" />
+        <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-colors">Buka Checker</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 5: USER SESSION LOGIN / SWITCHER
+       ========================================== -->
+  <div id="modal-user-login" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="p-2 bg-emerald-100 text-emerald-600 rounded-xl">
+            <i data-lucide="store" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-bold text-base text-slate-900">Login Penyetor</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-user-login')" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="handleModalUserLogin(event)" class="space-y-3.5">
+        <p class="text-xs text-slate-500">Masukkan <strong>Nama Penyetor</strong> dan <strong>Nama Outlet</strong> untuk masuk ke sesi penyetor.</p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penyetor <span class="text-rose-500">*</span></label>
+          <input type="text" id="modal-login-depositor" required placeholder="Ketik nama penyetor..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Outlet <span class="text-rose-500">*</span></label>
+          <input type="text" id="modal-login-outlet" required placeholder="Ketik nama outlet..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-colors">Masuk Penyetor</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       FIREBASE & APPLICATION LOGIC
+       ========================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Global State
+    let app, auth, db;
+    let currentUser = null;
+    let currentRole = null; // 'user' | 'admin'
+    let checkerSubRole = 'admin'; // 'admin' (full akses) | 'checker_sales' (hanya akses penjualan)
+    let userSession = { depositorName: '', outletName: '' };
+    let activeAdminTab = 'sales';
+    const ADMIN_PIN = "1234";
+    const CHECKER_SALES_PIN = "2222";
+
+    function isSalesOnlyChecker() {
+      return currentRole === 'admin' && checkerSubRole === 'checker_sales';
+    }
+
+    function applyCheckerAccessPermissions() {
+      const salesOnly = isSalesOnlyChecker();
+      const tabApprovals = document.getElementById('tab-btn-approvals');
+      const tabLogs = document.getElementById('tab-btn-logs');
+      const tabsContainer = document.getElementById('checker-tabs-container');
+      const bnavApprovals = document.getElementById('bnav-admin-approvals');
+      const bnavLogs = document.getElementById('bnav-admin-logs');
+      const bnavAdminGrid = document.getElementById('bottom-nav-admin');
+      const titleEl = document.getElementById('checker-dashboard-title');
+      const subtitleEl = document.getElementById('checker-dashboard-subtitle');
+      const pillEl = document.getElementById('checker-access-mode-pill');
+      const growthCard = document.getElementById('outlet-growth-card');
+      const controlGroupTh = document.getElementById('admin-th-control-group');
+      const controlColsTh = document.querySelectorAll('.admin-th-control-col');
+
+      if (salesOnly) {
+        activeAdminTab = 'sales';
+        document.getElementById('admin-tab-sales')?.classList.remove('hidden');
+        document.getElementById('admin-tab-approvals')?.classList.add('hidden');
+        document.getElementById('admin-tab-logs')?.classList.add('hidden');
+
+        tabApprovals?.classList.add('hidden');
+        tabLogs?.classList.add('hidden');
+        if (tabsContainer) tabsContainer.className = "grid grid-cols-1 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70";
+
+        bnavApprovals?.classList.add('hidden');
+        bnavLogs?.classList.add('hidden');
+        if (bnavAdminGrid) bnavAdminGrid.className = "hidden max-w-[480px] mx-auto grid-cols-1 h-16 px-2 items-center";
+
+        growthCard?.classList.add('hidden');
+        controlGroupTh?.classList.add('hidden');
+        controlColsTh.forEach(th => th.classList.add('hidden'));
+
+        if (titleEl) titleEl.textContent = "User Checker — Penjualan";
+        if (subtitleEl) subtitleEl.textContent = "Akses khusus laporan penjualan dan unduh Excel.";
+        if (pillEl) {
+          pillEl.textContent = "PENJUALAN SAJA";
+          pillEl.className = "shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        }
+      } else {
+        tabApprovals?.classList.remove('hidden');
+        tabLogs?.classList.remove('hidden');
+        if (tabsContainer) tabsContainer.className = "grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70";
+
+        bnavApprovals?.classList.remove('hidden');
+        bnavLogs?.classList.remove('hidden');
+        if (bnavAdminGrid) bnavAdminGrid.className = "hidden max-w-[480px] mx-auto grid-cols-3 h-16 px-2 items-center";
+
+        growthCard?.classList.remove('hidden');
+        controlGroupTh?.classList.remove('hidden');
+        controlColsTh.forEach(th => th.classList.remove('hidden'));
+
+        if (titleEl) titleEl.textContent = "Dashboard Checker Penjualan";
+        if (subtitleEl) subtitleEl.textContent = "Pantau arus kas outlet, persetujuan edit, dan ekspor Excel.";
+        if (pillEl) {
+          pillEl.textContent = "FULL AKSES";
+          pillEl.className = "shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200";
+        }
+      }
+      if (currentRole === 'admin') {
+        renderAdminSalesAndKPI();
+      }
+    }
+
+    let salesData = [];
+    let editRequestsData = [];
+    let activityLogsData = [];
+    let outletGrowthChartInstance = null;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'salesflow-nexus-app';
+
+    function updateAuthStatus(connected, message) {
+      const dot = document.getElementById('auth-status-dot');
+      const text = document.getElementById('auth-status-text');
+      if (dot) {
+        dot.className = connected
+          ? "w-2 h-2 rounded-full bg-emerald-400"
+          : "w-2 h-2 rounded-full bg-rose-400";
+      }
+      if (text) {
+        text.textContent = message;
+      }
+    }
+
+    function setupRealtimeListeners() {
+      if (!db || !currentUser) return;
+
+      const salesRef = collection(db, 'artifacts', appId, 'public', 'data', 'sales_reports');
+      onSnapshot(salesRef, (snapshot) => {
+        salesData = snapshot.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        refreshAllViews();
+      }, (err) => {
+        console.error("Sales listener error:", err);
+      });
+
+      const reqRef = collection(db, 'artifacts', appId, 'public', 'data', 'edit_requests');
+      onSnapshot(reqRef, (snapshot) => {
+        editRequestsData = snapshot.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => Number(b.requestedAt || 0) - Number(a.requestedAt || 0));
+        refreshAllViews();
+      }, (err) => {
+        console.error("Edit requests listener error:", err);
+      });
+
+      const logsRef = collection(db, 'artifacts', appId, 'public', 'data', 'activity_logs');
+      onSnapshot(logsRef, (snapshot) => {
+        activityLogsData = snapshot.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
+        refreshAllViews();
+      }, (err) => {
+        console.error("Logs listener error:", err);
+      });
+    }
+
+    async function recordActivityLog(actor, actionType, description) {
+      if (!db || !currentUser) return;
+      try {
+        const logsRef = collection(db, 'artifacts', appId, 'public', 'data', 'activity_logs');
+        await addDoc(logsRef, {
+          actor,
+          actionType,
+          description,
+          timestamp: Date.now()
+        });
+      } catch (err) {
+        console.error("Failed to record activity log:", err);
+      }
+    }
+
+    // Initialize Firebase & Auth
+    async function initFirebase() {
+      try {
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        if (!firebaseConfig) {
+          updateAuthStatus(false, "Konfigurasi Firebase tidak ditemukan");
+          return;
+        }
+
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            currentUser = user;
+            updateAuthStatus(true, "Connected");
+            document.getElementById('display-session-id').textContent = `ID: ${user.uid.slice(0, 8)}...`;
+            setupRealtimeListeners();
+          }
+        });
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        updateAuthStatus(false, "Koneksi gagal");
+      }
+    }
+
+    // ==========================================
+    // FORMATTING & SANITIZATION HELPERS
+    // ==========================================
+    function formatRupiah(amount) {
+      const num = Number(amount || 0);
+      const prefix = num < 0 ? '-Rp ' : 'Rp ';
+      return prefix + Math.abs(num).toLocaleString('id-ID');
+    }
+
+    function parseRupiahInput(val) {
+      if (typeof val === 'number') return val;
+      const cleaned = String(val || '').replace(/[^\d]/g, '');
+      return cleaned ? parseInt(cleaned, 10) : 0;
+    }
+
+    window.handleCurrencyInput = function(input) {
+      const raw = input.value.replace(/[^\d]/g, '');
+      input.value = raw ? parseInt(raw, 10).toLocaleString('id-ID') : '';
+    };
+
+    function formatTimestamp(ts) {
+      if (!ts) return '-';
+      const d = new Date(Number(ts));
+      return d.toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==========================================
+    // PORTAL AUTH & ROLE SWITCHING
+    // ==========================================
+    function syncUserSessionUI() {
+      const depLabel = document.getElementById('session-depositor-label');
+      const outLabel = document.getElementById('session-outlet-label');
+      const inputDep = document.getElementById('input-depositor');
+      const inputOut = document.getElementById('input-outlet');
+
+      if (depLabel) depLabel.textContent = userSession.depositorName || '-';
+      if (outLabel) outLabel.textContent = userSession.outletName || '-';
+      if (inputDep) inputDep.value = userSession.depositorName || '';
+      if (inputOut) inputOut.value = userSession.outletName || '';
+    }
+
+    function applyUserSessionLogin(depositorName, outletName) {
+      const dep = (depositorName || '').trim();
+      const out = (outletName || '').trim();
+      if (!dep || !out) {
+        showToast("Nama Penyetor dan Nama Outlet wajib diisi!", "warning");
+        return false;
+      }
+      userSession = { depositorName: dep, outletName: out };
+      syncUserSessionUI();
+      setActiveRole('user');
+      showToast(`Masuk sebagai Penyetor: ${dep} (${out})`, "success");
+      return true;
+    }
+
+    window.toggleUserLoginForm = function() {
+      const form = document.getElementById('user-login-form');
+      const chevron = document.getElementById('user-chevron');
+      form.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180');
+      if (!form.classList.contains('hidden')) {
+        document.getElementById('login-depositor-name').focus();
+      }
+    };
+
+    window.handleUserLogin = function(e) {
+      e.preventDefault();
+      if (!currentUser) {
+        showToast("Menunggu koneksi database, silakan coba sesaat lagi...", "warning");
+        return;
+      }
+      const dep = document.getElementById('login-depositor-name').value;
+      const out = document.getElementById('login-outlet-name').value;
+      applyUserSessionLogin(dep, out);
+    };
+
+    window.openUserLoginSwitcher = function() {
+      document.getElementById('modal-login-depositor').value = userSession.depositorName || '';
+      document.getElementById('modal-login-outlet').value = userSession.outletName || '';
+      openModal('modal-user-login');
+      lucide.createIcons();
+      setTimeout(() => document.getElementById('modal-login-depositor').focus(), 100);
+    };
+
+    window.handleModalUserLogin = function(e) {
+      e.preventDefault();
+      if (!currentUser) {
+        showToast("Menunggu koneksi database, silakan coba sesaat lagi...", "warning");
+        return;
+      }
+      const dep = document.getElementById('modal-login-depositor').value;
+      const out = document.getElementById('modal-login-outlet').value;
+      if (applyUserSessionLogin(dep, out)) {
+        closeModal('modal-user-login');
+      }
+    };
+
+    window.toggleAdminPinForm = function() {
+      const form = document.getElementById('admin-pin-form');
+      const chevron = document.getElementById('admin-chevron');
+      form.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180');
+      if (!form.classList.contains('hidden')) {
+        document.getElementById('admin-pin-input').focus();
+      }
+    };
+
+    window.enterUserPortal = function() {
+      if (!currentUser) {
+        showToast("Menunggu koneksi database, silakan coba sesaat lagi...", "warning");
+        return;
+      }
+      if (!userSession.depositorName || !userSession.outletName) {
+        openUserLoginSwitcher();
+        return;
+      }
+      setActiveRole('user');
+    };
+
+    window.handleAdminLogin = function(e) {
+      e.preventDefault();
+      if (!currentUser) {
+        showToast("Menunggu koneksi database, silakan coba sesaat lagi...", "warning");
+        return;
+      }
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      if (pin === ADMIN_PIN) {
+        checkerSubRole = 'admin';
+        document.getElementById('admin-pin-input').value = '';
+        setActiveRole('admin');
+        showToast("Berhasil masuk sebagai Admin (Full Akses)", "success");
+      } else if (pin === CHECKER_SALES_PIN) {
+        checkerSubRole = 'checker_sales';
+        document.getElementById('admin-pin-input').value = '';
+        setActiveRole('admin');
+        showToast("Berhasil masuk sebagai User Checker (Akses Penjualan Saja)", "success");
+      } else {
+        showToast("PIN salah! Gunakan 1234 (Admin) atau 2222 (Checker Penjualan)", "error");
+      }
+    };
+
+    window.quickSwitchRole = function() {
+      if (currentRole === 'user') {
+        document.getElementById('quick-admin-pin').value = '';
+        openModal('modal-quick-admin');
+        setTimeout(() => document.getElementById('quick-admin-pin').focus(), 100);
+      } else {
+        if (!userSession.depositorName || !userSession.outletName) {
+          openUserLoginSwitcher();
+        } else {
+          syncUserSessionUI();
+          setActiveRole('user');
+          showToast(`Beralih ke Penyetor (${userSession.depositorName} - ${userSession.outletName})`, "info");
+        }
+      }
+    };
+
+    window.handleQuickAdminVerify = function(e) {
+      e.preventDefault();
+      const pin = document.getElementById('quick-admin-pin').value.trim();
+      if (pin === ADMIN_PIN) {
+        checkerSubRole = 'admin';
+        closeModal('modal-quick-admin');
+        setActiveRole('admin');
+        showToast("Beralih ke Admin (Full Akses)", "success");
+      } else if (pin === CHECKER_SALES_PIN) {
+        checkerSubRole = 'checker_sales';
+        closeModal('modal-quick-admin');
+        setActiveRole('admin');
+        showToast("Beralih ke User Checker (Akses Penjualan Saja)", "success");
+      } else {
+        showToast("PIN salah! Gunakan 1234 (Admin) atau 2222 (Checker Penjualan)", "error");
+      }
+    };
+
+    window.logoutToHome = function() {
+      currentRole = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+    };
+
+    function setActiveRole(role) {
+      currentRole = role;
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const badge = document.getElementById('active-role-badge');
+      const navIcon = document.getElementById('nav-brand-icon');
+      const switchBtnText = document.getElementById('btn-quick-switch-text');
+      const bnavUser = document.getElementById('bottom-nav-user');
+      const bnavAdmin = document.getElementById('bottom-nav-admin');
+
+      if (role === 'user') {
+        document.getElementById('portal-user-view').classList.remove('hidden');
+        document.getElementById('portal-admin-view').classList.add('hidden');
+        bnavUser.classList.remove('hidden');
+        bnavAdmin.classList.add('hidden');
+
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> PENYETOR`;
+        navIcon.className = "w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 text-slate-950 flex items-center justify-center shadow-md shadow-emerald-500/30";
+        navIcon.innerHTML = `<i data-lucide="scan-face" class="w-5 h-5"></i>`;
+        switchBtnText.textContent = "Checker";
+      } else {
+        document.getElementById('portal-user-view').classList.add('hidden');
+        document.getElementById('portal-admin-view').classList.remove('hidden');
+        bnavUser.classList.add('hidden');
+        bnavAdmin.classList.remove('hidden');
+        applyCheckerAccessPermissions();
+
+        const roleLabel = isSalesOnlyChecker() ? 'CHECKER • PENJUALAN' : 'ADMIN • FULL AKSES';
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span> ${roleLabel}`;
+        navIcon.className = "w-9 h-9 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-500 text-slate-950 flex items-center justify-center shadow-md shadow-cyan-500/30";
+        navIcon.innerHTML = `<i data-lucide="shield-ellipsis" class="w-5 h-5"></i>`;
+        switchBtnText.textContent = "Penyetor";
+      }
+
+      refreshAllViews();
+      lucide.createIcons();
+    }
+
+    window.scrollToUserSection = function(sectionId, activeBtnId) {
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      ['bnav-user-input', 'bnav-user-history'].forEach(btnId => {
+        const el = document.getElementById(btnId);
+        if (!el) return;
+        if (btnId === activeBtnId) {
+          el.className = "android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-emerald-600 font-semibold transition-colors";
+        } else {
+          el.className = "android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-500 font-medium transition-colors";
+        }
+      });
+    };
+
+    window.syncAndroidBottomNav = function(tabName) {
+      ['sales', 'approvals', 'logs'].forEach(t => {
+        const el = document.getElementById(`bnav-admin-${t}`);
+        if (!el) return;
+        if (t === tabName) {
+          el.className = "android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-blue-600 font-semibold transition-colors";
+        } else {
+          el.className = "android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-500 font-medium transition-colors";
+        }
+      });
+    };
+
+    window.calculateUserTotals = function() {
+      const cash = parseRupiahInput(document.getElementById('input-cash')?.value);
+      const qris = parseRupiahInput(document.getElementById('input-qris')?.value);
+      const housebank = parseRupiahInput(document.getElementById('input-housebank')?.value);
+      const expense = parseRupiahInput(document.getElementById('input-expense')?.value);
+
+      const totalIncomeEl = document.getElementById('calc-total-income');
+      const totalHousebankEl = document.getElementById('calc-total-housebank');
+
+      if (totalIncomeEl) {
+        totalIncomeEl.textContent = formatRupiah(cash + qris);
+      }
+      if (totalHousebankEl) {
+        totalHousebankEl.textContent = formatRupiah(housebank - expense);
+      }
+    };
+
+    window.calculateEditReqTotals = function() {
+      const cash = parseRupiahInput(document.getElementById('edit-req-cash').value);
+      const qris = parseRupiahInput(document.getElementById('edit-req-qris').value);
+      const housebank = parseRupiahInput(document.getElementById('edit-req-housebank').value);
+      const expense = parseRupiahInput(document.getElementById('edit-req-expense').value);
+
+      document.getElementById('edit-req-total-income').textContent = formatRupiah(cash + qris);
+      document.getElementById('edit-req-total-housebank').textContent = formatRupiah(housebank - expense);
+    };
+
+    window.calculateAdminEditTotals = function() {
+      const cash = parseRupiahInput(document.getElementById('admin-edit-cash').value);
+      const qris = parseRupiahInput(document.getElementById('admin-edit-qris').value);
+      const housebank = parseRupiahInput(document.getElementById('admin-edit-housebank').value);
+      const expense = parseRupiahInput(document.getElementById('admin-edit-expense').value);
+
+      document.getElementById('admin-edit-total-income').textContent = formatRupiah(cash + qris);
+      document.getElementById('admin-edit-total-housebank').textContent = formatRupiah(housebank - expense);
+    };
+
+    window.handleCreateSales = async function(e) {
+      e.preventDefault();
+      if (!currentUser || !db) return;
+
+      const btn = document.getElementById('btn-submit-sales');
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+
+      try {
+        const date = document.getElementById('input-date').value;
+        const depositorName = (userSession.depositorName || document.getElementById('input-depositor').value || '').trim();
+        const outletName = (userSession.outletName || document.getElementById('input-outlet').value || '').trim();
+        const cash = parseRupiahInput(document.getElementById('input-cash').value);
+        const qris = parseRupiahInput(document.getElementById('input-qris').value);
+        const housebank = parseRupiahInput(document.getElementById('input-housebank').value);
+        const expense = parseRupiahInput(document.getElementById('input-expense').value);
+        const expenseNote = document.getElementById('input-expense-note').value.trim();
+
+        const totalIncome = cash + qris;
+        const totalHousebank = housebank - expense;
+
+        const salesRef = collection(db, 'artifacts', appId, 'public', 'data', 'sales_reports');
+        await addDoc(salesRef, {
+          date,
+          depositorName,
+          outletName,
+          cash,
+          qris,
+          totalIncome,
+          housebank,
+          expense,
+          totalHousebank,
+          expenseNote,
+          status: 'approved', // 'approved' | 'pending_edit' | 'edit_rejected'
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          createdByUid: currentUser.uid,
+          sessionKey: `${depositorName.toLowerCase()}::${outletName.toLowerCase()}`
+        });
+
+        await recordActivityLog(
+          `User (${depositorName})`,
+          'INPUT_BARU',
+          `Input laporan Outlet "${outletName}" tgl ${date} | Penghasilan: ${formatRupiah(totalIncome)} (Cash: ${formatRupiah(cash)}, QRIS: ${formatRupiah(qris)}) | Total Housebank: ${formatRupiah(totalHousebank)} (HB: ${formatRupiah(housebank)} - Keluar: ${formatRupiah(expense)})`
+        );
+        // Reset monetary fields while keeping active user session depositor & outlet
+        document.getElementById('input-cash').value = '';
+        document.getElementById('input-qris').value = '';
+        document.getElementById('input-housebank').value = '';
+        document.getElementById('input-expense').value = '';
+        document.getElementById('input-expense-note').value = '';
+        syncUserSessionUI();
+        calculateUserTotals();
+
+        showToast("Laporan penjualan berhasil disimpan!", "success");
+      } catch (err) {
+        console.error("Error saving sales:", err);
+        showToast("Gagal menyimpan laporan: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70');
+      }
+    };
+
+    // Render User History Cards (Only reports matching current user session)
+    window.renderUserHistory = function() {
+      const container = document.getElementById('user-history-list');
+      if (!container) return;
+
+      const queryText = (document.getElementById('user-search-input')?.value || '').toLowerCase().trim();
+      const sessionDep = (userSession.depositorName || '').toLowerCase().trim();
+      const sessionOut = (userSession.outletName || '').toLowerCase().trim();
+
+      const filtered = salesData.filter(item => {
+        if (!currentUser || !sessionDep || !sessionOut) return false;
+
+        // Batasi agar riwayat hanya terlihat oleh user/akun yang sama (uid & identitas sesi aktif)
+        const isSameOwnerUid = item.createdByUid && item.createdByUid === currentUser.uid;
+        const matchDep = (item.depositorName || '').toLowerCase().trim() === sessionDep;
+        const matchOut = (item.outletName || '').toLowerCase().trim() === sessionOut;
+        if (!isSameOwnerUid || !matchDep || !matchOut) return false;
+
+        if (!queryText) return true;
+        return (item.outletName || '').toLowerCase().includes(queryText) ||
+               (item.depositorName || '').toLowerCase().includes(queryText) ||
+               (item.date || '').includes(queryText);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4 border-2 border-dashed border-slate-200 rounded-2xl">
+            <i data-lucide="inbox" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+            <p class="text-sm font-semibold text-slate-600">Belum ada riwayat laporan Anda</p>
+            <p class="text-xs text-slate-400 mt-1">Riwayat penjualan bersifat privat per user dan hanya menampilkan data milik Anda sendiri.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        let statusBadge = '';
+        if (item.status === 'pending_edit') {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200"><i data-lucide="clock" class="w-3 h-3"></i> Menunggu Persetujuan Edit</span>`;
+        } else if (item.status === 'edit_rejected') {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800 border border-rose-200"><i data-lucide="x-circle" class="w-3 h-3"></i> Edit Terakhir Ditolak</span>`;
+        } else {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Disetujui / Aktif</span>`;
+        }
+
+        const isPending = item.status === 'pending_edit';
+        const totalIncome = Number(item.totalIncome ?? (Number(item.cash || 0) + Number(item.qris || 0)));
+        const totalHbNet = Number(item.totalHousebank ?? (Number(item.housebank || 0) - Number(item.expense || 0)));
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-all space-y-3 shadow-2xs">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-900 text-sm">${escapeHTML(item.outletName)}</span>
+                  <span class="text-xs text-slate-400">•</span>
+                  <span class="text-xs font-medium text-slate-600">${escapeHTML(item.date)}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Penyetor: <strong class="text-slate-700">${escapeHTML(item.depositorName)}</strong></p>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <!-- Dua Kelompok Terpisah Secara Visual -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
+              <!-- Grup 1: Penghasilan -->
+              <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-2">
+                <div class="flex items-center justify-between border-b border-emerald-200/60 pb-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Penghasilan</span>
+                  <span class="font-extrabold text-emerald-700 text-xs">${formatRupiah(totalIncome)}</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-slate-600">Cash: <strong class="text-slate-800">${formatRupiah(item.cash)}</strong></span>
+                  <span class="text-slate-600">QRIS: <strong class="text-slate-800">${formatRupiah(item.qris)}</strong></span>
+                </div>
+              </div>
+
+              <!-- Grup 2: Housebank & Pengeluaran -->
+              <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2">
+                <div class="flex items-center justify-between border-b border-amber-200/60 pb-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Total Housebank</span>
+                  <span class="font-extrabold ${totalHbNet < 0 ? 'text-rose-600' : 'text-amber-900'} text-xs">${formatRupiah(totalHbNet)}</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-slate-600">HB: <strong class="text-slate-800">${formatRupiah(item.housebank)}</strong></span>
+                  <span class="text-slate-600">Keluar: <strong class="text-rose-600">${formatRupiah(item.expense)}</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
+              <div>
+                ${item.expenseNote ? `<span class="italic text-slate-500">Ket. Pengeluaran: "${escapeHTML(item.expenseNote)}"</span>` : '<span class="text-slate-400">Tanpa catatan pengeluaran</span>'}
+              </div>
+
+              <button type="button" onclick="openUserEditModal('${item.id}')" ${isPending ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isPending ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 shadow-xs'}">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                <span>${isPending ? 'Menunggu Review Admin' : 'Ajukan Edit Data'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    };
+
+    // ==========================================
+    // USER EDIT REQUEST WORKFLOW
+    // ==========================================
+    window.openUserEditModal = function(saleId) {
+      const sale = salesData.find(s => s.id === saleId);
+      if (!sale) return;
+
+      document.getElementById('edit-req-sale-id').value = sale.id;
+      document.getElementById('edit-req-date').value = sale.date;
+      document.getElementById('edit-req-depositor').value = sale.depositorName;
+      document.getElementById('edit-req-outlet').value = sale.outletName;
+      document.getElementById('edit-req-cash').value = Number(sale.cash || 0).toLocaleString('id-ID');
+      document.getElementById('edit-req-qris').value = Number(sale.qris || 0).toLocaleString('id-ID');
+      document.getElementById('edit-req-housebank').value = Number(sale.housebank || 0).toLocaleString('id-ID');
+      document.getElementById('edit-req-expense').value = Number(sale.expense || 0).toLocaleString('id-ID');
+      document.getElementById('edit-req-expense-note').value = sale.expenseNote || '';
+      document.getElementById('edit-req-reason').value = '';
+
+      calculateEditReqTotals();
+      openModal('modal-request-edit');
+      lucide.createIcons();
+    };
+
+    window.submitEditRequest = async function(e) {
+      e.preventDefault();
+      if (!currentUser || !db) return;
+
+      const saleId = document.getElementById('edit-req-sale-id').value;
+      const oldSale = salesData.find(s => s.id === saleId);
+      if (!oldSale) return;
+
+      try {
+        const newCash = parseRupiahInput(document.getElementById('edit-req-cash').value);
+        const newQris = parseRupiahInput(document.getElementById('edit-req-qris').value);
+        const newHousebank = parseRupiahInput(document.getElementById('edit-req-housebank').value);
+        const newExpense = parseRupiahInput(document.getElementById('edit-req-expense').value);
+
+        const oldTotalIncome = Number(oldSale.totalIncome ?? (Number(oldSale.cash || 0) + Number(oldSale.qris || 0)));
+        const oldTotalHbNet = Number(oldSale.totalHousebank ?? (Number(oldSale.housebank || 0) - Number(oldSale.expense || 0)));
+
+        const proposedData = {
+          date: document.getElementById('edit-req-date').value,
+          depositorName: (oldSale.depositorName || document.getElementById('edit-req-depositor').value || '').trim(),
+          outletName: (oldSale.outletName || document.getElementById('edit-req-outlet').value || '').trim(),
+          cash: newCash,
+          qris: newQris,
+          totalIncome: newCash + newQris,
+          housebank: newHousebank,
+          expense: newExpense,
+          totalHousebank: newHousebank - newExpense,
+          expenseNote: document.getElementById('edit-req-expense-note').value.trim()
+        };
+
+        const reason = document.getElementById('edit-req-reason').value.trim();
+
+        // 1. Add to edit_requests collection
+        const reqRef = collection(db, 'artifacts', appId, 'public', 'data', 'edit_requests');
+        await addDoc(reqRef, {
+          saleId: oldSale.id,
+          oldData: {
+            date: oldSale.date,
+            depositorName: oldSale.depositorName,
+            outletName: oldSale.outletName,
+            cash: oldSale.cash,
+            qris: oldSale.qris,
+            totalIncome: oldTotalIncome,
+            housebank: oldSale.housebank,
+            expense: oldSale.expense,
+            totalHousebank: oldTotalHbNet,
+            expenseNote: oldSale.expenseNote || ''
+          },
+          proposedData,
+          reason,
+          status: 'pending', // 'pending' | 'approved' | 'rejected'
+          requestedBy: proposedData.depositorName,
+          requestedAt: Date.now()
+        });
+
+        // 2. Update sales_reports status to 'pending_edit'
+        const saleDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'sales_reports', oldSale.id);
+        await updateDoc(saleDocRef, {
+          status: 'pending_edit',
+          updatedAt: Date.now()
+        });
+
+        // 3. Log activity
+        await recordActivityLog(
+          `User (${proposedData.depositorName})`,
+          'PENGAJUAN_EDIT',
+          `Mengajukan edit data Outlet "${oldSale.outletName}" (${oldSale.date}). Alasan: "${reason}"`
+        );
+
+        closeModal('modal-request-edit');
+        showToast("Pengajuan edit berhasil dikirim ke Admin!", "success");
+      } catch (err) {
+        console.error("Error submitting edit request:", err);
+        showToast("Gagal mengirim pengajuan edit: " + err.message, "error");
+      }
+    };
+
+    // ==========================================
+    // ADMIN PORTAL: TABS, FILTERS, KPI & TABLE
+    // ==========================================
+    function getTodayLocalISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      return new Date(now.getTime() - (offset * 60 * 1000)).toISOString().split('T')[0];
+    }
+
+    function updateAdminTodayIndicator(startDate, endDate) {
+      const indicator = document.getElementById('admin-today-indicator');
+      if (!indicator) return;
+      const today = getTodayLocalISO();
+      if (startDate === today && endDate === today) {
+        indicator.textContent = `Menampilkan Laporan Hari Ini (${today})`;
+      } else if (!startDate && !endDate) {
+        indicator.textContent = 'Menampilkan Semua Tanggal';
+      } else {
+        indicator.textContent = `Rentang Tanggal: ${startDate || 'Awal'} s/d ${endDate || 'Akhir'}`;
+      }
+    }
+
+    window.showOnlyTodayAdmin = function() {
+      const today = getTodayLocalISO();
+      document.getElementById('filter-start-date').value = today;
+      document.getElementById('filter-end-date').value = today;
+      renderAdminSalesAndKPI();
+      showToast(`Menampilkan laporan hari ini (${today})`, "info");
+    };
+
+    window.switchAdminTab = function(tabName) {
+      if (isSalesOnlyChecker() && tabName !== 'sales') {
+        showToast("User Checker hanya memiliki akses ke menu Penjualan.", "warning");
+        tabName = 'sales';
+      }
+      activeAdminTab = tabName;
+      ['sales', 'approvals', 'logs'].forEach(t => {
+        const panel = document.getElementById(`admin-tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (isSalesOnlyChecker() && t !== 'sales') {
+          panel?.classList.add('hidden');
+          return;
+        }
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className = "admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 bg-white text-blue-700 shadow-sm";
+        } else {
+          panel.classList.add('hidden');
+          btn.className = "admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
+        }
+      });
+      lucide.createIcons();
+    };
+
+    function getFilteredAdminSales() {
+      const startDate = document.getElementById('filter-start-date')?.value || '';
+      const endDate = document.getElementById('filter-end-date')?.value || '';
+      const searchText = (document.getElementById('filter-search-text')?.value || '').toLowerCase().trim();
+
+      updateAdminTodayIndicator(startDate, endDate);
+
+      return salesData.filter(item => {
+        if (startDate && item.date < startDate) return false;
+        if (endDate && item.date > endDate) return false;
+        if (searchText) {
+          const matchOutlet = (item.outletName || '').toLowerCase().includes(searchText);
+          const matchDepositor = (item.depositorName || '').toLowerCase().includes(searchText);
+          if (!matchOutlet && !matchDepositor) return false;
+        }
+        return true;
+      });
+    }
+
+    window.applyAdminFilters = function() {
+      renderAdminSalesAndKPI();
+    };
+
+    window.resetAdminFilters = function() {
+      const today = getTodayLocalISO();
+      document.getElementById('filter-start-date').value = today;
+      document.getElementById('filter-end-date').value = today;
+      document.getElementById('filter-search-text').value = '';
+      renderAdminSalesAndKPI();
+      showToast(`Filter dikembalikan ke laporan hari ini (${today})`, "info");
+    };
+
+    function renderAdminSalesAndKPI() {
+      const filtered = getFilteredAdminSales();
+
+      // Calculate KPIs separately
+      let sumIncome = 0, sumCash = 0, sumQris = 0, sumExpense = 0, sumHousebank = 0, sumHbNet = 0;
+      filtered.forEach(item => {
+        const c = Number(item.cash || 0);
+        const q = Number(item.qris || 0);
+        const hb = Number(item.housebank || 0);
+        const exp = Number(item.expense || 0);
+
+        sumCash += c;
+        sumQris += q;
+        sumIncome += Number(item.totalIncome ?? (c + q));
+        sumHousebank += hb;
+        sumExpense += exp;
+        sumHbNet += Number(item.totalHousebank ?? (hb - exp));
+      });
+
+      document.getElementById('kpi-total-cash').textContent = formatRupiah(sumCash);
+      document.getElementById('kpi-total-qris').textContent = formatRupiah(sumQris);
+      document.getElementById('kpi-total-income').textContent = formatRupiah(sumIncome);
+      document.getElementById('kpi-total-housebank').textContent = formatRupiah(sumHousebank);
+      document.getElementById('kpi-total-expense').textContent = formatRupiah(sumExpense);
+      document.getElementById('kpi-total-hb-net').textContent = formatRupiah(sumHbNet);
+
+      document.getElementById('admin-table-count').textContent = `${filtered.length} laporan`;
+
+      if (!isSalesOnlyChecker()) {
+        renderOutletGrowthChart(filtered);
+      }
+
+      const tbody = document.getElementById('admin-sales-tbody');
+      const colSpanCount = isSalesOnlyChecker() ? 8 : 10;
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${colSpanCount}" class="py-12 text-center text-slate-400">
+              <i data-lucide="search-x" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
+              <p class="text-sm font-medium text-slate-500">Tidak ada data penjualan yang sesuai filter</p>
+            </td>
+          </tr>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        let statusPill = '';
+        if (item.status === 'pending_edit') {
+          statusPill = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">Menunggu Edit</span>`;
+        } else if (item.status === 'edit_rejected') {
+          statusPill = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-800">Edit Ditolak</span>`;
+        } else {
+          statusPill = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">Aktif</span>`;
+        }
+
+        const totalIncome = Number(item.totalIncome ?? (Number(item.cash || 0) + Number(item.qris || 0)));
+        const totalHbNet = Number(item.totalHousebank ?? (Number(item.housebank || 0) - Number(item.expense || 0)));
+
+        const controlCells = isSalesOnlyChecker() ? '' : `
+          <td class="py-3.5 px-4 text-center whitespace-nowrap">${statusPill}</td>
+          <td class="py-3.5 px-4 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" onclick="openAdminEditModal('${item.id}')" title="Edit Langsung" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="confirmDeleteSale('${item.id}')" title="Hapus Data" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </td>
+        `;
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="py-3.5 px-4 whitespace-nowrap font-medium text-slate-700">${escapeHTML(item.date)}</td>
+            <td class="py-3.5 px-4 border-r border-slate-200/80">
+              <div class="font-bold text-slate-900">${escapeHTML(item.outletName)}</div>
+              <div class="text-[11px] text-slate-500">Penyetor: ${escapeHTML(item.depositorName)}</div>
+            </td>
+            <!-- Kelompok Penghasilan -->
+            <td class="py-3.5 px-4 text-right whitespace-nowrap bg-emerald-50/25 text-slate-700">${formatRupiah(item.cash)}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap bg-emerald-50/25 text-slate-700">${formatRupiah(item.qris)}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap bg-emerald-50/60 font-bold text-emerald-700 border-r border-emerald-200/80">${formatRupiah(totalIncome)}</td>
+            <!-- Kelompok Housebank & Pengeluaran -->
+            <td class="py-3.5 px-4 text-right whitespace-nowrap bg-amber-50/25 text-slate-700">${formatRupiah(item.housebank)}</td>
+            <td class="py-3.5 px-4 text-right bg-amber-50/25">
+              <div class="whitespace-nowrap font-medium text-rose-600">${formatRupiah(item.expense)}</div>
+              ${item.expenseNote ? `<div class="text-[10px] text-slate-400 max-w-[140px] truncate ml-auto" title="${escapeHTML(item.expenseNote)}">${escapeHTML(item.expenseNote)}</div>` : ''}
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap bg-amber-50/60 font-bold ${totalHbNet < 0 ? 'text-rose-600' : 'text-amber-900'} ${isSalesOnlyChecker() ? '' : 'border-r border-amber-200/80'}">${formatRupiah(totalHbNet)}</td>
+            ${controlCells}
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // ADMIN OUTLET GROWTH CHART (CHART.JS)
+    // ==========================================
+    function getMetricValueForSale(item, metric) {
+      const cash = Number(item.cash || 0);
+      const qris = Number(item.qris || 0);
+      const hb = Number(item.housebank || 0);
+      const exp = Number(item.expense || 0);
+
+      if (metric === 'cash') return cash;
+      if (metric === 'qris') return qris;
+      if (metric === 'totalHousebank') return Number(item.totalHousebank ?? (hb - exp));
+      return Number(item.totalIncome ?? (cash + qris));
+    }
+
+    function getMetricLabel(metric) {
+      if (metric === 'cash') return 'Cash';
+      if (metric === 'qris') return 'QRIS';
+      if (metric === 'totalHousebank') return 'Total Housebank';
+      return 'Total Penghasilan';
+    }
+
+    window.renderOutletGrowthChart = function(sourceData = null) {
+      const canvas = document.getElementById('outletGrowthChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const filtered = Array.isArray(sourceData) ? sourceData : getFilteredAdminSales();
+      const metric = document.getElementById('outlet-growth-metric')?.value || 'totalIncome';
+      const metricLabel = getMetricLabel(metric);
+      const subtitle = document.getElementById('outlet-growth-subtitle');
+
+      const palette = [
+        '#2563eb', '#059669', '#d97706', '#e11d48',
+        '#7c3aed', '#0891b2', '#db2777', '#4f46e5'
+      ];
+
+      // Kumpulkan daftar tanggal terurut dan daftar nama outlet
+      const dateSet = new Set();
+      const outletSet = new Set();
+      const matrix = {}; // { [outletName]: { [date]: sumVal } }
+
+      filtered.forEach(item => {
+        const dateKey = item.date || 'Tanpa Tanggal';
+        const outletKey = (item.outletName || 'Outlet Tanpa Nama').trim();
+        const val = getMetricValueForSale(item, metric);
+
+        dateSet.add(dateKey);
+        outletSet.add(outletKey);
+
+        if (!matrix[outletKey]) matrix[outletKey] = {};
+        matrix[outletKey][dateKey] = (matrix[outletKey][dateKey] || 0) + val;
+      });
+
+      const sortedDates = Array.from(dateSet).sort((a, b) => a.localeCompare(b));
+      const sortedOutlets = Array.from(outletSet).sort((a, b) => a.localeCompare(b));
+
+      if (outletGrowthChartInstance) {
+        outletGrowthChartInstance.destroy();
+        outletGrowthChartInstance = null;
+      }
+
+      if (sortedOutlets.length === 0 || sortedDates.length === 0) {
+        if (subtitle) {
+          subtitle.textContent = `Belum ada data ${metricLabel} per outlet pada filter saat ini`;
+        }
+        return;
+      }
+
+      // Jika hanya 1 tanggal (misal bawaan laporan hari ini), tampilkan bar per outlet agar jelas terlihat
+      const isSingleDate = sortedDates.length === 1;
+      if (subtitle) {
+        subtitle.textContent = isSingleDate
+          ? `Perbandingan ${metricLabel} antar outlet pada tanggal ${sortedDates[0]}`
+          : `Pertumbuhan ${metricLabel} per outlet (${sortedDates[0]} s/d ${sortedDates[sortedDates.length - 1]})`;
+      }
+
+      const ctx = canvas.getContext('2d');
+
+      if (isSingleDate) {
+        const singleDate = sortedDates[0];
+        const valuesPerOutlet = sortedOutlets.map(outlet => matrix[outlet]?.[singleDate] || 0);
+        const bgColors = sortedOutlets.map((_, idx) => palette[idx % palette.length]);
+
+        outletGrowthChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: sortedOutlets,
+            datasets: [{
+              label: `${metricLabel} (${singleDate})`,
+              data: valuesPerOutlet,
+              backgroundColor: bgColors,
+              borderRadius: 8,
+              maxBarThickness: 56
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (context) => ` ${metricLabel}: ${formatRupiah(context.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { font: { size: 11, family: 'Inter' }, color: '#475569' }
+              },
+              y: {
+                beginAtZero: true,
+                grid: { color: '#f1f5f9' },
+                ticks: {
+                  font: { size: 11, family: 'Inter' },
+                  color: '#64748b',
+                  callback: (val) => formatRupiah(val)
+                }
+              }
+            }
+          }
+        });
+      } else {
+        const datasets = sortedOutlets.map((outlet, idx) => {
+          const color = palette[idx % palette.length];
+          return {
+            label: outlet,
+            data: sortedDates.map(d => matrix[outlet]?.[d] || 0),
+            borderColor: color,
+            backgroundColor: color,
+            borderWidth: 2.5,
+            pointRadius: 3.5,
+            pointHoverRadius: 6,
+            tension: 0.3,
+            fill: false
+          };
+        });
+
+        outletGrowthChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: sortedDates,
+            datasets
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+              mode: 'index',
+              intersect: false
+            },
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: {
+                  usePointStyle: true,
+                  boxWidth: 8,
+                  font: { size: 11, family: 'Inter', weight: '600' }
+                }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (context) => ` ${context.dataset.label}: ${formatRupiah(context.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { font: { size: 11, family: 'Inter' }, color: '#475569' }
+              },
+              y: {
+                beginAtZero: true,
+                grid: { color: '#f1f5f9' },
+                ticks: {
+                  font: { size: 11, family: 'Inter' },
+                  color: '#64748b',
+                  callback: (val) => formatRupiah(val)
+                }
+              }
+            }
+          }
+        });
+      }
+    };
+
+    // ==========================================
+    // ADMIN APPROVAL WORKFLOW RENDER & ACTIONS
+    // ==========================================
+    function renderAdminApprovals() {
+      const pendingList = editRequestsData.filter(r => r.status === 'pending');
+      const historyList = editRequestsData.filter(r => r.status !== 'pending');
+
+      // Update badge counts
+      const badge = document.getElementById('pending-approval-badge');
+      const summaryBadge = document.getElementById('approval-summary-count');
+      if (pendingList.length > 0) {
+        badge.textContent = pendingList.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      summaryBadge.textContent = `${pendingList.length} Menunggu Persetujuan`;
+
+      const container = document.getElementById('admin-approvals-list');
+      if (editRequestsData.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4 border-2 border-dashed border-slate-200 rounded-2xl">
+            <i data-lucide="check-circle-2" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+            <p class="text-sm font-semibold text-slate-600">Tidak ada pengajuan perubahan data</p>
+            <p class="text-xs text-slate-400 mt-1">Semua laporan penjualan saat ini sudah sesuai dan terverifikasi.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const renderDiffRow = (label, oldVal, newVal, isCurrency = false, groupClass = '') => {
+        const changed = String(oldVal) !== String(newVal);
+        const displayOld = isCurrency ? formatRupiah(oldVal) : escapeHTML(oldVal || '-');
+        const displayNew = isCurrency ? formatRupiah(newVal) : escapeHTML(newVal || '-');
+
+        return `
+          <tr class="${changed ? 'bg-amber-50/80' : groupClass}">
+            <td class="py-2 px-3 text-xs font-medium text-slate-700">${label}</td>
+            <td class="py-2 px-3 text-xs text-slate-500 ${changed ? 'line-through text-rose-500' : ''}">${displayOld}</td>
+            <td class="py-2 px-3 text-xs font-semibold ${changed ? 'text-emerald-700' : 'text-slate-800'}">
+              ${displayNew}
+              ${changed ? '<span class="ml-1.5 inline-block px-1.5 py-0.2 text-[9px] bg-amber-200 text-amber-900 rounded">Berubah</span>' : ''}
+            </td>
+          </tr>
+        `;
+      };
+
+      const combined = [...pendingList, ...historyList];
+
+      container.innerHTML = combined.map(req => {
+        const o = req.oldData || {};
+        const n = req.proposedData || {};
+        const isPending = req.status === 'pending';
+
+        const oTotalInc = Number(o.totalIncome ?? (Number(o.cash || 0) + Number(o.qris || 0)));
+        const nTotalInc = Number(n.totalIncome ?? (Number(n.cash || 0) + Number(n.qris || 0)));
+        const oTotalHbNet = Number(o.totalHousebank ?? (Number(o.housebank || 0) - Number(o.expense || 0)));
+        const nTotalHbNet = Number(n.totalHousebank ?? (Number(n.housebank || 0) - Number(n.expense || 0)));
+
+        let headerBadge = '';
+        if (req.status === 'pending') {
+          headerBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">Menunggu Persetujuan</span>`;
+        } else if (req.status === 'approved') {
+          headerBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Disetujui Admin</span>`;
+        } else {
+          headerBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">Ditolak Admin</span>`;
+        }
+
+        return `
+          <div class="rounded-2xl border ${isPending ? 'border-amber-300 shadow-sm' : 'border-slate-200 opacity-85'} bg-white overflow-hidden">
+            <div class="p-4 ${isPending ? 'bg-amber-50/60' : 'bg-slate-50'} border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-sm text-slate-900">Outlet: ${escapeHTML(o.outletName)}</span>
+                  <span class="text-xs text-slate-400">•</span>
+                  <span class="text-xs text-slate-600">Diajukan oleh <strong>${escapeHTML(req.requestedBy)}</strong></span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">Waktu pengajuan: ${formatTimestamp(req.requestedAt)}</p>
+              </div>
+              ${headerBadge}
+            </div>
+
+            <div class="p-4 space-y-4">
+              <!-- Alasan Edit -->
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                <span class="font-semibold text-slate-700">Alasan Edit:</span>
+                <span class="text-slate-600 italic">"${escapeHTML(req.reason)}"</span>
+              </div>
+
+              <!-- Side-by-side Diff Table -->
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-100 text-[11px] font-bold text-slate-600 border-b border-slate-200">
+                      <th class="py-2 px-3">Field Data</th>
+                      <th class="py-2 px-3">Data Lama (Saat Ini)</th>
+                      <th class="py-2 px-3">Data Baru (Usulan User)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${renderDiffRow('Tanggal', o.date, n.date)}
+                    ${renderDiffRow('Nama Penyetor', o.depositorName, n.depositorName)}
+                    ${renderDiffRow('Nama Outlet', o.outletName, n.outletName)}
+                    <tr class="bg-emerald-100/70"><td colspan="3" class="py-1 px-3 text-[10px] font-bold uppercase tracking-wider text-emerald-900">Kelompok Penghasilan</td></tr>
+                    ${renderDiffRow('Penghasilan Cash', o.cash, n.cash, true, 'bg-emerald-50/30')}
+                    ${renderDiffRow('Penghasilan QRIS', o.qris, n.qris, true, 'bg-emerald-50/30')}
+                    ${renderDiffRow('Total Penghasilan', oTotalInc, nTotalInc, true, 'bg-emerald-50/60')}
+                    <tr class="bg-amber-100/70"><td colspan="3" class="py-1 px-3 text-[10px] font-bold uppercase tracking-wider text-amber-900">Kelompok Housebank & Pengeluaran</td></tr>
+                    ${renderDiffRow('Housebank', o.housebank, n.housebank, true, 'bg-amber-50/30')}
+                    ${renderDiffRow('Pengeluaran', o.expense, n.expense, true, 'bg-amber-50/30')}
+                    ${renderDiffRow('Total Housebank (HB - Keluar)', oTotalHbNet, nTotalHbNet, true, 'bg-amber-50/60')}
+                    ${renderDiffRow('Ket. Pengeluaran', o.expenseNote, n.expenseNote)}
+                  </tbody>
+                </table>
+              </div>
+
+              ${isPending ? `
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                  <button type="button" onclick="processEditRequest('${req.id}', 'reject')" class="px-4 py-2 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                    <span>Tolak Perubahan</span>
+                  </button>
+                  <button type="button" onclick="processEditRequest('${req.id}', 'approve')" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors flex items-center gap-1.5">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Setujui & Terapkan Data</span>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    window.processEditRequest = async function(reqId, decision) {
+      if (!currentUser || !db) return;
+      const req = editRequestsData.find(r => r.id === reqId);
+      if (!req) return;
+
+      try {
+        const reqDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'edit_requests', reqId);
+        const saleDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'sales_reports', req.saleId);
+
+        if (decision === 'approve') {
+          const p = req.proposedData;
+          const totalIncome = Number(p.totalIncome ?? (Number(p.cash || 0) + Number(p.qris || 0)));
+          const totalHousebank = Number(p.totalHousebank ?? (Number(p.housebank || 0) - Number(p.expense || 0)));
+
+          // 1. Update main sales report with proposed data
+          await updateDoc(saleDocRef, {
+            date: p.date,
+            depositorName: p.depositorName,
+            outletName: p.outletName,
+            cash: p.cash,
+            qris: p.qris,
+            totalIncome,
+            housebank: p.housebank,
+            expense: p.expense,
+            totalHousebank,
+            expenseNote: p.expenseNote,
+            status: 'approved',
+            updatedAt: Date.now()
+          });
+
+          // 2. Mark request as approved
+          await updateDoc(reqDocRef, {
+            status: 'approved',
+            reviewedAt: Date.now()
+          });
+
+          // 3. Log activity
+          await recordActivityLog(
+            'Admin',
+            'SETUJUI_EDIT',
+            `Menyetujui perubahan data Outlet "${p.outletName}" (${p.date}) oleh ${req.requestedBy}. Total Penghasilan: ${formatRupiah(totalIncome)} | Total Housebank: ${formatRupiah(totalHousebank)}`
+          );
+
+          showToast("Pengajuan edit disetujui & data utama diperbarui!", "success");
+        } else {
+          // 1. Revert main sales report status to 'edit_rejected' (keeping original numbers intact)
+          await updateDoc(saleDocRef, {
+            status: 'edit_rejected',
+            updatedAt: Date.now()
+          });
+
+          // 2. Mark request as rejected
+          await updateDoc(reqDocRef, {
+            status: 'rejected',
+            reviewedAt: Date.now()
+          });
+
+          // 3. Log activity
+          await recordActivityLog(
+            'Admin',
+            'TOLAK_EDIT',
+            `Menolak pengajuan edit data Outlet "${req.oldData.outletName}" (${req.oldData.date}) yang diajukan oleh ${req.requestedBy}.`
+          );
+
+          showToast("Pengajuan edit ditolak. Data asli tetap dipertahankan.", "info");
+        }
+      } catch (err) {
+        console.error("Error processing edit request:", err);
+        showToast("Gagal memproses pengajuan: " + err.message, "error");
+      }
+    };
+
+    // ==========================================
+    // ADMIN DIRECT EDIT & DELETE ACTIONS
+    // ==========================================
+    window.openAdminEditModal = function(saleId) {
+      const sale = salesData.find(s => s.id === saleId);
+      if (!sale) return;
+
+      document.getElementById('admin-edit-sale-id').value = sale.id;
+      document.getElementById('admin-edit-date').value = sale.date;
+      document.getElementById('admin-edit-depositor').value = sale.depositorName;
+      document.getElementById('admin-edit-outlet').value = sale.outletName;
+      document.getElementById('admin-edit-cash').value = Number(sale.cash || 0).toLocaleString('id-ID');
+      document.getElementById('admin-edit-qris').value = Number(sale.qris || 0).toLocaleString('id-ID');
+      document.getElementById('admin-edit-housebank').value = Number(sale.housebank || 0).toLocaleString('id-ID');
+      document.getElementById('admin-edit-expense').value = Number(sale.expense || 0).toLocaleString('id-ID');
+      document.getElementById('admin-edit-expense-note').value = sale.expenseNote || '';
+
+      calculateAdminEditTotals();
+      openModal('modal-admin-edit');
+      lucide.createIcons();
+    };
+
+    window.submitAdminDirectEdit = async function(e) {
+      e.preventDefault();
+      if (!currentUser || !db) return;
+
+      const saleId = document.getElementById('admin-edit-sale-id').value;
+      const oldSale = salesData.find(s => s.id === saleId);
+      if (!oldSale) return;
+
+      try {
+        const date = document.getElementById('admin-edit-date').value;
+        const depositorName = (oldSale.depositorName || '').trim();
+        const outletName = (oldSale.outletName || '').trim();
+        const cash = parseRupiahInput(document.getElementById('admin-edit-cash').value);
+        const qris = parseRupiahInput(document.getElementById('admin-edit-qris').value);
+        const housebank = parseRupiahInput(document.getElementById('admin-edit-housebank').value);
+        const expense = parseRupiahInput(document.getElementById('admin-edit-expense').value);
+        const expenseNote = document.getElementById('admin-edit-expense-note').value.trim();
+
+        const totalIncome = cash + qris;
+        const totalHousebank = housebank - expense;
+
+        const saleDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'sales_reports', saleId);
+        await updateDoc(saleDocRef, {
+          date,
+          depositorName,
+          outletName,
+          cash,
+          qris,
+          totalIncome,
+          housebank,
+          expense,
+          totalHousebank,
+          expenseNote,
+          updatedAt: Date.now()
+        });
+
+        await recordActivityLog(
+          'Checker',
+          'EDIT_ADMIN',
+          `Mengubah langsung data Outlet "${outletName}" (${date}). Total Penghasilan: ${formatRupiah(totalIncome)} | Total Housebank: ${formatRupiah(totalHousebank)}`
+        );
+
+        closeModal('modal-admin-edit');
+        showToast("Data penjualan berhasil diperbarui!", "success");
+      } catch (err) {
+        console.error("Admin edit error:", err);
+        showToast("Gagal memperbarui data: " + err.message, "error");
+      }
+    };
+
+    window.confirmDeleteSale = function(saleId) {
+      const sale = salesData.find(s => s.id === saleId);
+      if (!sale) return;
+
+      document.getElementById('delete-target-id').value = sale.id;
+      document.getElementById('delete-confirm-desc').textContent =
+        `Hapus laporan Outlet "${sale.outletName}" (${sale.date}) oleh ${sale.depositorName}? Tindakan ini permanen dan tercatat di Log Aktivitas.`;
+      openModal('modal-confirm-delete');
+      lucide.createIcons();
+    };
+
+    window.executeDeleteSale = async function() {
+      if (!currentUser || !db) return;
+      const saleId = document.getElementById('delete-target-id').value;
+      const sale = salesData.find(s => s.id === saleId);
+      if (!sale) return;
+
+      try {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'sales_reports', saleId));
+        await recordActivityLog(
+          'Checker',
+          'HAPUS_DATA',
+          `Menghapus laporan Outlet "${sale.outletName}" (${sale.date}) oleh ${sale.depositorName}.`
+        );
+        closeModal('modal-confirm-delete');
+        showToast("Data laporan berhasil dihapus.", "success");
+      } catch (err) {
+        console.error("Delete sale error:", err);
+        showToast("Gagal menghapus data: " + err.message, "error");
+      }
+    };
+
+    // ==========================================
+    // ADMIN ACTIVITY LOGS RENDER
+    // ==========================================
+    function renderAdminLogs() {
+      const container = document.getElementById('admin-logs-list');
+      if (!container) return;
+
+      if (activityLogsData.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-400">
+            <i data-lucide="scroll-text" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
+            <p class="text-sm">Belum ada aktivitas tercatat.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const badgeMap = {
+        'INPUT_BARU': { label: 'Input Baru', cls: 'bg-emerald-100 text-emerald-800', icon: 'plus-circle' },
+        'PENGAJUAN_EDIT': { label: 'Pengajuan Edit', cls: 'bg-amber-100 text-amber-800', icon: 'edit-3' },
+        'SETUJUI_EDIT': { label: 'Edit Disetujui', cls: 'bg-blue-100 text-blue-800', icon: 'check-circle' },
+        'TOLAK_EDIT': { label: 'Edit Ditolak', cls: 'bg-rose-100 text-rose-800', icon: 'x-circle' },
+        'EDIT_ADMIN': { label: 'Edit Admin', cls: 'bg-indigo-100 text-indigo-800', icon: 'shield' },
+        'HAPUS_DATA': { label: 'Hapus Data', cls: 'bg-rose-100 text-rose-800', icon: 'trash-2' },
+        'EXPORT_EXCEL': { label: 'Download Excel', cls: 'bg-teal-100 text-teal-800', icon: 'file-spreadsheet' }
+      };
+
+      container.innerHTML = activityLogsData.map(log => {
+        const meta = badgeMap[log.actionType] || { label: log.actionType, cls: 'bg-slate-100 text-slate-800', icon: 'activity' };
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/50 flex items-start gap-3">
+            <div class="p-2 rounded-lg ${meta.cls} shrink-0 mt-0.5">
+              <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${meta.cls}">${meta.label}</span>
+                  <span class="text-xs font-bold text-slate-800">${escapeHTML(log.actor)}</span>
+                </div>
+                <span class="text-[11px] text-slate-400 font-mono">${formatTimestamp(log.timestamp)}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHTML(log.description)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // EXPORT TO REAL EXCEL (.XLSX) VIA SHEETJS
+    // ==========================================
+    window.exportToExcel = async function() {
+      const filtered = getFilteredAdminSales();
+      if (filtered.length === 0) {
+        showToast("Tidak ada data untuk diunduh pada filter saat ini.", "warning");
+        return;
+      }
+
+      try {
+        // Prepare rows with strict separation between Penghasilan and Housebank & Pengeluaran
+        let sumCash = 0, sumQris = 0, sumIncome = 0, sumHousebank = 0, sumExpense = 0, sumHbNet = 0;
+
+        const rows = filtered.map((item, idx) => {
+          const cash = Number(item.cash || 0);
+          const qris = Number(item.qris || 0);
+          const totalIncome = Number(item.totalIncome ?? (cash + qris));
+          const hb = Number(item.housebank || 0);
+          const exp = Number(item.expense || 0);
+          const totalHbNet = Number(item.totalHousebank ?? (hb - exp));
+
+          sumCash += cash;
+          sumQris += qris;
+          sumIncome += totalIncome;
+          sumHousebank += hb;
+          sumExpense += exp;
+          sumHbNet += totalHbNet;
+
+          const statusText = item.status === 'pending_edit'
+            ? 'Menunggu Edit'
+            : (item.status === 'edit_rejected' ? 'Edit Ditolak' : 'Aktif / Disetujui');
+
+          return {
+            "No": idx + 1,
+            "Tanggal": item.date,
+            "Nama Outlet": item.outletName,
+            "Nama Penyetor": item.depositorName,
+            "Cash (Rp)": cash,
+            "QRIS (Rp)": qris,
+            "Total Penghasilan (Rp)": totalIncome,
+            "Housebank (Rp)": hb,
+            "Pengeluaran (Rp)": exp,
+            "Total Housebank (HB - Pengeluaran) (Rp)": totalHbNet,
+            "Keterangan Pengeluaran": item.expenseNote || "-",
+            "Status": statusText
+          };
+        });
+
+        // Append Summary Total Row at bottom
+        rows.push({
+          "No": "",
+          "Tanggal": "TOTAL KESELURUHAN",
+          "Nama Outlet": `${filtered.length} Laporan`,
+          "Nama Penyetor": "",
+          "Cash (Rp)": sumCash,
+          "QRIS (Rp)": sumQris,
+          "Total Penghasilan (Rp)": sumIncome,
+          "Housebank (Rp)": sumHousebank,
+          "Pengeluaran (Rp)": sumExpense,
+          "Total Housebank (HB - Pengeluaran) (Rp)": sumHbNet,
+          "Keterangan Pengeluaran": "",
+          "Status": ""
+        });
+
+        // Generate Worksheet & Workbook
+        const worksheet = XLSX.utils.json_to_sheet(rows);
+
+        // Set clean column widths
+        worksheet['!cols'] = [
+          { wch: 5 },  // No
+          { wch: 15 }, // Tanggal
+          { wch: 22 }, // Nama Outlet
+          { wch: 20 }, // Nama Penyetor
+          { wch: 18 }, // Cash
+          { wch: 18 }, // QRIS
+          { wch: 22 }, // Total Penghasilan
+          { wch: 18 }, // Housebank
+          { wch: 18 }, // Pengeluaran
+          { wch: 28 }, // Total Housebank & Pengeluaran
+          { wch: 28 }, // Keterangan Pengeluaran
+          { wch: 18 }  // Status
+        ];
+
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Laporan Penjualan");
+
+        const startDate = document.getElementById('filter-start-date')?.value || 'Semua';
+        const endDate = document.getElementById('filter-end-date')?.value || 'Terbaru';
+        const fileName = `Laporan_Penjualan_${startDate}_sd_${endDate}.xlsx`;
+
+        XLSX.writeFile(workbook, fileName);
+
+        await recordActivityLog(
+          isSalesOnlyChecker() ? 'Checker (Penjualan)' : 'Admin',
+          'EXPORT_EXCEL',
+          `Mengunduh file Excel "${fileName}" berisi ${filtered.length} baris laporan penjualan.`
+        );
+
+        showToast(`File ${fileName} berhasil diunduh!`, "success");
+      } catch (err) {
+        console.error("Excel export error:", err);
+        showToast("Gagal mengekspor Excel: " + err.message, "error");
+      }
+    };
+
+    // ==========================================
+    // UI HELPERS: MODALS, TOASTS & REFRESH
+    // ==========================================
+    function refreshAllViews() {
+      renderUserHistory();
+      renderAdminSalesAndKPI();
+      renderAdminApprovals();
+      renderAdminLogs();
+    }
+
+    window.openModal = function(id) {
+      document.getElementById(id).classList.remove('hidden');
+    };
+
+    window.closeModal = function(id) {
+      document.getElementById(id).classList.add('hidden');
+    };
+
+    window.showToast = function(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-slate-900 text-white border-l-4 border-emerald-500',
+        error: 'bg-slate-900 text-white border-l-4 border-rose-500',
+        warning: 'bg-slate-900 text-white border-l-4 border-amber-500',
+        info: 'bg-slate-900 text-white border-l-4 border-blue-500'
+      };
+
+      const icons = {
+        success: 'check-circle-2',
+        error: 'alert-octagon',
+        warning: 'alert-triangle',
+        info: 'info'
+      };
+
+      toast.className = `pointer-events-auto p-3.5 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2.5 toast-animate ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 text-emerald-400"></i>
+        <span class="flex-1 leading-snug">${escapeHTML(message)}</span>
+      `;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3500);
+    };
+
+    // Set default date to today in local timezone
+    function setDefaultDates() {
+      const localDate = getTodayLocalISO();
+      const inputDate = document.getElementById('input-date');
+      if (inputDate) inputDate.value = localDate;
+
+      const filterStart = document.getElementById('filter-start-date');
+      const filterEnd = document.getElementById('filter-end-date');
+      if (filterStart) filterStart.value = localDate;
+      if (filterEnd) filterEnd.value = localDate;
+      updateAdminTodayIndicator(localDate, localDate);
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      setDefaultDates();
+      calculateUserTotals();
+      lucide.createIcons();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
