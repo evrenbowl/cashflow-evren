@@ -9,7 +9,7 @@
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&family=Pacifico&display=swap" rel="stylesheet">
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- Chart.js for Outlet Growth Chart -->
@@ -24,6 +24,7 @@
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
             display: ['Orbitron', 'sans-serif'],
+            script: ['Pacifico', 'cursive'],
           },
         }
       }
@@ -32,32 +33,35 @@
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #f1f5f9;
+      background-color: #f8fafc;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Futuristic Cyber Grid & Neon Glow Effects */
+    .cashflow-script {
+      font-family: 'Pacifico', cursive;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+    /* Clean Soft White Background with Crisp Architectural Grid */
     .cyber-grid-bg {
-      background-color: #030712;
+      background-color: #ffffff;
       background-image: 
-        radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.22), transparent 42%),
-        radial-gradient(circle at 82% 80%, rgba(6, 182, 212, 0.22), transparent 45%),
-        linear-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+        radial-gradient(circle at 12% 15%, rgba(16, 185, 129, 0.08), transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(14, 165, 233, 0.08), transparent 45%),
+        linear-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
     }
     .cyber-card {
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(34, 211, 238, 0.28);
-      box-shadow: 0 0 40px rgba(6, 182, 212, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08);
     }
     .neon-glow-emerald {
-      box-shadow: 0 0 22px rgba(16, 185, 129, 0.35);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.18);
     }
     .neon-glow-cyan {
-      box-shadow: 0 0 22px rgba(6, 182, 212, 0.35);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.18);
     }
     @keyframes spinSlow {
       from { transform: rotate(0deg); }
@@ -68,19 +72,19 @@
       to { transform: rotate(0deg); }
     }
     .orbit-ring-cw {
-      animation: spinSlow 14s linear infinite;
+      animation: spinSlow 18s linear infinite;
     }
     .orbit-ring-ccw {
-      animation: spinReverseSlow 10s linear infinite;
+      animation: spinReverseSlow 14s linear infinite;
     }
     /* Android-like mobile frame & touch polish */
     @media (min-width: 768px) {
       .android-shell {
         max-width: 480px;
         margin: 1.5rem auto;
-        border-radius: 2.25rem;
-        border: 6px solid #1e293b;
-        box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
+        border-radius: 2rem;
+        border: 2px solid #94a3b8;
+        box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.12);
         overflow: hidden;
         min-height: calc(100vh - 3rem);
       }
@@ -90,11 +94,11 @@
     }
     /* Custom scrollbar */
     ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
+      width: 6px;
+      height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #f1f5f9;
+      background: #f8fafc;
     }
     ::-webkit-scrollbar-thumb {
       background: #cbd5e1;
@@ -118,146 +122,159 @@
   <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4"></div>
 
   <!-- ==========================================
-       VIEW 1: PORTAL LOGIN / SWITCH ROLE SCREEN (FUTURISTIC HUD)
+       VIEW 1: PORTAL LOGIN / SWITCH ROLE SCREEN (SOFT WHITE & CRISP LINES)
        ========================================== -->
-  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-3 sm:p-4 cyber-grid-bg relative overflow-hidden">
-    <!-- Ambient Floating Orbs -->
-    <div class="pointer-events-none absolute top-10 left-1/4 w-64 h-64 bg-emerald-500/15 rounded-full blur-3xl"></div>
-    <div class="pointer-events-none absolute bottom-10 right-1/4 w-72 h-72 bg-cyan-500/15 rounded-full blur-3xl"></div>
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 cyber-grid-bg relative overflow-hidden">
+    <div class="max-w-md w-full cyber-card rounded-3xl overflow-hidden relative z-10">
+      <!-- Top Soft Accent Bar -->
+      <div class="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500"></div>
 
-    <div class="max-w-md w-full cyber-card rounded-[2rem] overflow-hidden relative z-10">
-      <!-- Top Neon Accent Line -->
-      <div class="h-1 w-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500"></div>
-
-      <!-- Futuristic HUD Header -->
-      <div class="px-6 pt-5 pb-6 text-center relative overflow-hidden border-b border-cyan-500/20">
-        <div class="flex items-center justify-between text-[10px] font-mono tracking-widest text-cyan-300/80 mb-5 px-1">
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
-            SYS.OS // V3.0
+      <!-- Clean Header -->
+      <div class="px-6 pt-6 pb-6 text-center relative overflow-hidden bg-slate-50/70 border-b-2 border-slate-200">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-5 px-1">
+          <span class="inline-flex items-center gap-1.5 bg-white border border-slate-300 px-2.5 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Versi 3.0
           </span>
-          <span class="inline-flex items-center gap-1 text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-            <i data-lucide="cpu" class="w-3 h-3"></i>
-            <span>ANDROID HUD</span>
+          <span class="inline-flex items-center gap-1.5 text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-full">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            <span>Mobile App</span>
           </span>
         </div>
 
-        <!-- Futuristic Orbital Core Emblem -->
-        <div class="relative w-20 h-20 mx-auto mb-4 flex items-center justify-center">
-          <div class="absolute inset-0 rounded-full border border-dashed border-cyan-400/50 orbit-ring-cw"></div>
-          <div class="absolute inset-1.5 rounded-full border border-emerald-400/40 orbit-ring-ccw"></div>
-          <div class="relative w-13 h-13 p-3 rounded-2xl bg-gradient-to-br from-emerald-500/25 via-cyan-500/20 to-blue-600/25 border border-cyan-400/50 text-cyan-300 neon-glow-cyan flex items-center justify-center">
-            <svg viewBox="0 0 24 24" class="w-7 h-7 stroke-current" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
-              <polyline points="7.5 14.5 10.5 11.5 13 13.5 16.5 9.5" />
-              <circle cx="16.5" cy="9.5" r="1.2" fill="currentColor" />
-            </svg>
+        <!-- Soft Emblem -->
+        <div class="relative w-full max-w-[290px] h-28 mx-auto mb-3 flex items-center justify-center">
+          <!-- Left Golden Wing Vector -->
+          <svg viewBox="0 0 110 80" class="w-20 h-16 -mr-2 text-amber-500 drop-shadow-[0_3px_8px_rgba(245,158,11,0.3)] shrink-0" fill="none">
+            <path d="M104 52 C78 52, 46 38, 12 12 C28 32, 52 44, 96 56 Z" fill="url(#wingGoldLeft)" />
+            <path d="M100 58 C74 60, 48 50, 22 32 C38 48, 62 56, 94 62 Z" fill="url(#wingGoldLeft)" opacity="0.88" />
+            <path d="M95 64 C72 67, 54 61, 34 48 C48 60, 68 65, 90 68 Z" fill="url(#wingGoldLeft)" opacity="0.72" />
+            <defs>
+              <linearGradient id="wingGoldLeft" x1="12" y1="12" x2="104" y2="68" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f59e0b" />
+                <stop offset="55%" stop-color="#eab308" />
+                <stop offset="100%" stop-color="#b45309" />
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <!-- Center Logo (No Circle Frame) -->
+          <div class="relative w-24 h-24 flex items-center justify-center shrink-0 z-10">
+            <img src="evren logo.jfif" onerror="this.onerror=null; this.outerHTML='<svg viewBox=\'0 0 120 120\' class=\'w-full h-full\'><path d=\'M28 63 L58 32 L88 63 L84 65 L58 40 L32 65 Z\' fill=\'#0f172a\'/><rect x=\'66\' y=\'34\' width=\'6\' height=\'15\' fill=\'#0f172a\'/><circle cx=\'58\' cy=\'53\' r=\'6.5\' fill=\'#84cc16\'/><path d=\'M44 54 Q56 49 63 56 Q68 64 56 75 Q62 63 56 58 Q49 55 44 54 Z\' fill=\'#84cc16\'/><circle cx=\'46\' cy=\'69\' r=\'6.5\' fill=\'#f97316\'/><path d=\'M46 61 Q47 54 53 49 Q51 56 50 62 Z\' fill=\'#f97316\'/><path d=\'M44 74 Q54 81 71 72 Q58 84 43 79 Z\' fill=\'#f97316\'/><path d=\'M73 18 Q94 25 101 46 Q94 37 89 35 Q92 29 85 28 Q83 23 77 23 Z\' fill=\'#858e15\'/><path d=\'M47 102 Q26 95 19 74 Q26 83 31 85 Q28 91 35 92 Q37 97 43 97 Z\' fill=\'#858e15\'/><text x=\'22\' y=\'58\' fill=\'#dc2626\' font-size=\'9\' font-style=\'italic\' font-family=\'serif\' transform=\'rotate(-55 22 58)\'>e v r e n</text><text x=\'96\' y=\'62\' fill=\'#ea580c\' font-size=\'9\' font-style=\'italic\' font-family=\'serif\' transform=\'rotate(115 96 62)\'>h o u s e</text></svg>';" alt="Logo Evren House" class="w-full h-full object-contain" />
           </div>
+
+          <!-- Right Golden Wing Vector -->
+          <svg viewBox="0 0 110 80" class="w-20 h-16 -ml-2 text-amber-500 drop-shadow-[0_3px_8px_rgba(245,158,11,0.3)] shrink-0" fill="none">
+            <path d="M6 52 C32 52, 64 38, 98 12 C82 32, 58 44, 14 56 Z" fill="url(#wingGoldRight)" />
+            <path d="M10 58 C36 60, 62 50, 88 32 C72 48, 48 56, 16 62 Z" fill="url(#wingGoldRight)" opacity="0.88" />
+            <path d="M15 64 C38 67, 56 61, 76 48 C62 60, 42 65, 20 68 Z" fill="url(#wingGoldRight)" opacity="0.72" />
+            <defs>
+              <linearGradient id="wingGoldRight" x1="98" y1="12" x2="6" y2="68" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f59e0b" />
+                <stop offset="55%" stop-color="#eab308" />
+                <stop offset="100%" stop-color="#b45309" />
+              </linearGradient>
+            </defs>
+          </svg>
         </div>
 
-        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-200 to-emerald-300 tracking-wider uppercase">
-          CASHFLOW REPORT EVREN
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight uppercase">
+          <span class="cashflow-script text-2xl sm:text-3xl normal-case">Cashflow</span> REPORT EVREN
         </h1>
-        <p class="text-slate-400 text-xs mt-1.5 tracking-wide">Terminal Pencatatan Hasil Penjualan & Arus Kas Outlet</p>
+        <p class="text-slate-600 text-sm mt-1.5 font-medium">Pencatatan Hasil Penjualan & Arus Kas Outlet</p>
         
-        <!-- Connection Telemetry Badge -->
-        <div class="mt-4 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-950/80 border border-cyan-500/30 text-[11px] font-mono text-cyan-200 shadow-inner">
-          <span id="auth-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <!-- Connection Status Badge -->
+        <div class="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-semibold text-slate-700 shadow-2xs">
+          <span id="auth-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="auth-status-text">Menghubungkan ke server...</span>
         </div>
       </div>
 
       <!-- Portal Selection Body -->
-      <div class="p-5 sm:p-7 space-y-4">
+      <div class="p-6 sm:p-7 space-y-4 bg-white">
         <div>
           <div class="flex items-center justify-between mb-3">
-            <p class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-cyan-400/90">// PILIH AKSES PORTAL</p>
-            <span class="text-[10px] font-mono text-slate-500">AUTH_GATE</span>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Pilih Akses Masuk</p>
+            <span class="text-xs font-medium text-slate-400">Portal Pengguna</span>
           </div>
           
-          <!-- User / Penyetor Futuristic Card -->
-          <div class="rounded-2xl border border-emerald-500/30 hover:border-emerald-400/80 bg-slate-900/70 transition-all duration-200 shadow-lg hover:shadow-emerald-500/15 mb-3.5 overflow-hidden">
-            <button type="button" onclick="toggleUserLoginForm()" class="android-tap w-full text-left p-4 flex items-center justify-between hover:bg-emerald-500/10 transition-colors group">
-              <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-400/40 text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform neon-glow-emerald">
-                  <i data-lucide="scan-face" class="w-6 h-6"></i>
+          <!-- Penyetor Card -->
+          <div class="rounded-2xl border-2 border-blue-900 hover:border-blue-800 bg-white transition-all duration-200 shadow-2xs mb-3.5 overflow-hidden">
+            <button type="button" onclick="toggleUserLoginForm()" class="android-tap w-full text-center p-4 flex flex-col items-center justify-center relative hover:bg-blue-50/60 transition-colors group">
+              <div class="flex flex-col items-center justify-center gap-2">
+                <div class="w-12 h-12 rounded-2xl bg-blue-900 border-2 border-blue-950 text-white flex items-center justify-center group-hover:scale-105 transition-transform shadow-xs">
+                  <i data-lucide="user-check" class="w-6 h-6"></i>
                 </div>
-                <div>
-                  <div class="flex items-center gap-2">
-                    <h2 class="font-bold text-white text-sm group-hover:text-emerald-300 transition-colors">Penyetor</h2>
-                    <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">OUTLET</span>
-                  </div>
-                  <p class="text-xs text-slate-400 mt-0.5">Login dengan Nama Penyetor & Nama Outlet</p>
+                <div class="flex flex-col items-center justify-center gap-1">
+                  <h2 class="font-bold text-blue-950 text-base group-hover:text-blue-800 transition-colors">Penyetor</h2>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-blue-900 text-white border border-blue-950">OUTLET</span>
                 </div>
               </div>
-              <i data-lucide="chevron-down" id="user-chevron" class="w-5 h-5 text-emerald-400/70 group-hover:text-emerald-300 transition-transform duration-200"></i>
+              <i data-lucide="chevron-down" id="user-chevron" class="w-5 h-5 text-blue-900 absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200"></i>
             </button>
 
             <!-- User Login Form (Nama Penyetor & Nama Outlet) -->
-            <form id="user-login-form" onsubmit="handleUserLogin(event)" class="hidden px-4 pb-4 pt-3 border-t border-emerald-500/20 bg-slate-950/60 space-y-3">
+            <form id="user-login-form" onsubmit="handleUserLogin(event)" class="hidden px-4 pb-4 pt-3.5 border-t-2 border-blue-200 bg-blue-50/40 space-y-3.5">
               <div>
-                <label class="block text-[11px] font-semibold text-emerald-300 mb-1">Nama Penyetor <span class="text-rose-400">*</span></label>
+                <label class="block text-xs font-bold text-slate-800 mb-1.5">Nama Penyetor <span class="text-rose-600">*</span></label>
                 <div class="relative">
-                  <i data-lucide="user-check" class="w-4 h-4 text-emerald-400/70 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                  <input type="text" id="login-depositor-name" placeholder="Ketik nama penyetor..." required class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-slate-900/90 text-white placeholder-slate-500 border border-emerald-500/35 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400" />
+                  <i data-lucide="user-check" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="login-depositor-name" placeholder="Masukkan nama penyetor..." required class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white text-slate-900 placeholder-slate-400 border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-900/25 focus:border-blue-900 font-medium" />
                 </div>
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-emerald-300 mb-1">Nama Outlet <span class="text-rose-400">*</span></label>
+                <label class="block text-xs font-bold text-slate-800 mb-1.5">Nama Outlet <span class="text-rose-600">*</span></label>
                 <div class="relative">
-                  <i data-lucide="radar" class="w-4 h-4 text-emerald-400/70 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                  <input type="text" id="login-outlet-name" placeholder="Ketik nama outlet..." required class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-slate-900/90 text-white placeholder-slate-500 border border-emerald-500/35 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400" />
+                  <i data-lucide="store" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="login-outlet-name" placeholder="Masukkan nama outlet..." required class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white text-slate-900 placeholder-slate-400 border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-900/25 focus:border-blue-900 font-medium" />
                 </div>
               </div>
-              <button type="submit" class="android-tap w-full py-2.5 px-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2">
+              <button type="submit" class="android-tap w-full py-3 px-4 bg-blue-900 hover:bg-blue-950 text-white text-sm font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
                 <span>Masuk sebagai Penyetor</span>
-                <i data-lucide="zap" class="w-4 h-4"></i>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
               </button>
             </form>
           </div>
 
-          <!-- Checker Portal Futuristic Card -->
-          <div class="rounded-2xl border border-cyan-500/30 hover:border-cyan-400/80 bg-slate-900/70 overflow-hidden transition-all duration-200 shadow-lg hover:shadow-cyan-500/15" id="admin-login-box">
-            <button type="button" onclick="toggleAdminPinForm()" class="android-tap w-full text-left p-4 flex items-center justify-between hover:bg-cyan-500/10 transition-colors group">
-              <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-400/40 text-cyan-400 flex items-center justify-center group-hover:scale-105 transition-transform neon-glow-cyan">
-                  <i data-lucide="shield-ellipsis" class="w-6 h-6"></i>
+          <!-- Checker Portal Card -->
+          <div class="rounded-2xl border-2 border-red-600 hover:border-red-700 bg-white overflow-hidden transition-all duration-200 shadow-2xs" id="admin-login-box">
+            <button type="button" onclick="toggleAdminPinForm()" class="android-tap w-full text-center p-4 flex flex-col items-center justify-center relative hover:bg-red-50/60 transition-colors group">
+              <div class="flex flex-col items-center justify-center gap-2">
+                <div class="w-12 h-12 rounded-2xl bg-red-600 border-2 border-red-700 text-white flex items-center justify-center group-hover:scale-105 transition-transform shadow-xs">
+                  <i data-lucide="shield-check" class="w-6 h-6"></i>
                 </div>
-                <div>
-                  <div class="flex items-center gap-2">
-                    <h2 class="font-bold text-white text-sm group-hover:text-cyan-300 transition-colors">Checker</h2>
-                    <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">CORE</span>
-                  </div>
-                  <p class="text-xs text-slate-400 mt-0.5">Monitoring laporan, persetujuan edit & ekspor Excel</p>
+                <div class="flex flex-col items-center justify-center gap-1">
+                  <h2 class="font-bold text-red-700 text-base group-hover:text-red-800 transition-colors">Checker</h2>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-red-600 text-white border border-red-700">KONTROL</span>
                 </div>
               </div>
-              <i data-lucide="chevron-down" id="admin-chevron" class="w-5 h-5 text-cyan-400/70 group-hover:text-cyan-300 transition-transform duration-200"></i>
+              <i data-lucide="chevron-down" id="admin-chevron" class="w-5 h-5 text-red-600 absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200"></i>
             </button>
 
             <!-- Checker PIN Form -->
-            <form id="admin-pin-form" onsubmit="handleAdminLogin(event)" class="hidden px-4 pb-4 pt-3 border-t border-cyan-500/20 bg-slate-950/60">
-              <label class="block text-[11px] font-semibold text-cyan-300 mb-1.5">Kode Otorisasi PIN Checker / Admin</label>
+            <form id="admin-pin-form" onsubmit="handleAdminLogin(event)" class="hidden px-4 pb-4 pt-3.5 border-t-2 border-red-200 bg-red-50/40">
+              <label class="block text-xs font-bold text-slate-800 mb-1.5">Masukkan PIN Akses Checker / Admin</label>
               <div class="flex gap-2">
-                <input type="password" id="admin-pin-input" maxlength="8" placeholder="PIN (1234 / 2222)" class="flex-1 px-3.5 py-2.5 text-sm bg-slate-900/90 text-cyan-200 placeholder-slate-500 border border-cyan-500/35 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400 tracking-[0.3em] font-mono font-bold text-center" required />
-                <button type="submit" class="android-tap px-4 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 text-xs font-extrabold uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-cyan-500/25 flex items-center gap-1.5">
-                  <span>Akses</span>
+                <input type="password" id="admin-pin-input" maxlength="8" placeholder="PIN (1234 / 2222)" class="flex-1 px-3.5 py-2.5 text-sm bg-white text-slate-900 placeholder-slate-400 border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600/25 focus:border-red-600 tracking-[0.25em] font-bold text-center" required />
+                <button type="submit" class="android-tap px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl transition-all shadow-sm flex items-center gap-1.5">
+                  <span>Masuk</span>
                   <i data-lucide="key-round" class="w-4 h-4"></i>
                 </button>
               </div>
-              <p class="text-[11px] text-slate-400 mt-2 flex items-center gap-1.5">
-                <i data-lucide="terminal" class="w-3.5 h-3.5 text-cyan-400"></i>
-                PIN <strong class="text-cyan-300 font-mono">1234</strong> (Admin Full) • PIN <strong class="text-emerald-300 font-mono">2222</strong> (Checker Penjualan Saja).
+              <p class="text-xs text-slate-600 mt-2.5 flex items-center gap-1.5 bg-white px-3 py-2 rounded-xl border border-slate-200">
+                <i data-lucide="info" class="w-4 h-4 text-red-600 shrink-0"></i>
+                <span>PIN <strong class="text-slate-900">1234</strong> (Admin Full) • PIN <strong class="text-slate-900">2222</strong> (Checker Penjualan).</span>
               </p>
             </form>
           </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-800/90 flex items-center justify-between text-[10px] font-mono text-slate-400">
-          <span class="inline-flex items-center gap-1.5 text-emerald-400/90">
-            <i data-lucide="radio" class="w-3 h-3"></i>
-            QUANTUM CLOUD SYNC
+        <div class="pt-3.5 border-t-2 border-slate-100 flex items-center justify-between text-xs font-medium text-slate-500">
+          <span class="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
+            <i data-lucide="cloud-check" class="w-4 h-4"></i>
+            Sinkronisasi Otomatis
           </span>
-          <span id="display-session-id" class="text-cyan-300/80">ID: Memuat...</span>
+          <span id="display-session-id" class="text-slate-600 font-mono">ID: Memuat...</span>
         </div>
       </div>
     </div>
@@ -266,61 +283,70 @@
   <!-- ==========================================
        VIEW 2: MAIN APPLICATION SHELL
        ========================================== -->
-  <div id="app-shell" class="android-shell hidden min-h-screen flex flex-col bg-slate-50 w-full">
+  <div id="app-shell" class="android-shell hidden min-h-screen flex flex-col bg-white w-full">
     
-    <!-- Top Navbar (Futuristic Android App Bar) -->
-    <header class="sticky top-0 z-30 bg-slate-950 text-white border-b border-cyan-500/25 shadow-md">
-      <div class="px-4 h-15 py-2.5 flex items-center justify-between gap-2">
+    <!-- Top Navbar (Clean Soft White App Bar with Crisp Border) -->
+    <header class="sticky top-0 z-30 bg-white text-slate-900 border-b-2 border-slate-200 shadow-2xs">
+      <div class="px-4 py-3 flex items-center justify-between gap-2">
         <!-- Brand & Active Role Indicator -->
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div id="nav-brand-icon" class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-500 text-slate-950 flex items-center justify-center shadow-md shadow-emerald-500/25 shrink-0">
-            <i data-lucide="cpu" class="w-5 h-5"></i>
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="nav-brand-icon" class="flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 60 50" class="w-6 h-5 -mr-1 text-amber-500 shrink-0" fill="none">
+              <path d="M58 32 C42 32, 24 23, 6 8 C15 20, 29 28, 54 35 Z" fill="#eab308" />
+              <path d="M55 37 C40 38, 26 32, 12 20 C21 30, 34 35, 52 39 Z" fill="#d97706" opacity="0.85" />
+            </svg>
+            <img src="evren logo.jfif" onerror="this.onerror=null; this.outerHTML='<svg viewBox=\'0 0 120 120\' class=\'w-10 h-10 shrink-0\'><path d=\'M28 63 L58 32 L88 63 L84 65 L58 40 L32 65 Z\' fill=\'#0f172a\'/><rect x=\'66\' y=\'34\' width=\'6\' height=\'15\' fill=\'#0f172a\'/><circle cx=\'58\' cy=\'53\' r=\'6.5\' fill=\'#84cc16\'/><path d=\'M44 54 Q56 49 63 56 Q68 64 56 75 Q62 63 56 58 Q49 55 44 54 Z\' fill=\'#84cc16\'/><circle cx=\'46\' cy=\'69\' r=\'6.5\' fill=\'#f97316\'/><path d=\'M44 74 Q54 81 71 72 Q58 84 43 79 Z\' fill=\'#f97316\'/></svg>';" alt="Logo Evren House" class="w-10 h-10 object-contain shrink-0" />
+            <svg viewBox="0 0 60 50" class="w-6 h-5 -ml-1 text-amber-500 shrink-0" fill="none">
+              <path d="M2 32 C18 32, 36 23, 54 8 C45 20, 31 28, 6 35 Z" fill="#eab308" />
+              <path d="M5 37 C20 38, 34 32, 48 20 C39 30, 26 35, 8 39 Z" fill="#d97706" opacity="0.85" />
+            </svg>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span class="font-display font-bold text-white text-xs tracking-wider truncate">CASHFLOW REPORT EVREN</span>
-              <span id="active-role-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shrink-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="font-extrabold text-slate-900 text-sm tracking-tight truncate"><span class="cashflow-script text-base font-normal">Cashflow</span> REPORT EVREN</span>
+            </div>
+            <div class="mt-0.5">
+              <span id="active-role-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 PENYETOR
               </span>
             </div>
-            <p class="text-[10px] font-mono text-cyan-300/75 truncate">MOBILE TERMINAL</p>
           </div>
         </div>
 
         <!-- Right Controls: Quick Role Switcher -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="quickSwitchRole()" id="btn-quick-switch" class="android-tap inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-cyan-300 transition-colors border border-cyan-500/30">
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="quickSwitchRole()" id="btn-quick-switch" class="android-tap inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors border-2 border-slate-300">
             <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
             <span id="btn-quick-switch-text">Checker</span>
           </button>
-          <button type="button" onclick="logoutToHome()" title="Kembali ke Halaman Pilih Portal" class="android-tap p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 transition-colors border border-slate-800 hover:border-rose-500/30">
-            <i data-lucide="power" class="w-4 h-4"></i>
+          <button type="button" onclick="logoutToHome()" title="Kembali ke Halaman Pilih Portal" class="android-tap p-2.5 rounded-xl text-slate-600 hover:text-rose-700 hover:bg-rose-50 transition-colors border-2 border-slate-300 hover:border-rose-300">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
     </header>
 
     <!-- Main Content Container -->
-    <main class="flex-1 w-full px-3.5 py-4 pb-24 space-y-5 overflow-x-hidden">
+    <main class="flex-1 w-full px-4 py-4 pb-24 space-y-5 overflow-x-hidden bg-slate-50/60">
       
       <!-- ==========================================
            PORTAL USER (PENYETOR / OUTLET)
            ========================================== -->
       <section id="portal-user-view" class="hidden space-y-5">
         <!-- Active User Session Banner -->
-        <div class="bg-white rounded-2xl border border-emerald-200/80 shadow-2xs px-3.5 py-3 flex items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5 text-[11px] min-w-0">
-            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 truncate max-w-[140px]">
-              <i data-lucide="user-check" class="w-3 h-3 shrink-0"></i>
+        <div class="bg-white rounded-2xl border-2 border-slate-300 shadow-2xs px-4 py-3 flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs min-w-0">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 truncate max-w-[145px]">
+              <i data-lucide="user-check" class="w-3.5 h-3.5 shrink-0"></i>
               <strong id="session-depositor-label" class="truncate">-</strong>
             </span>
-            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full font-semibold bg-teal-50 text-teal-800 border border-teal-200 truncate max-w-[140px]">
-              <i data-lucide="store" class="w-3 h-3 shrink-0"></i>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold bg-sky-50 text-sky-800 border border-sky-300 truncate max-w-[145px]">
+              <i data-lucide="store" class="w-3.5 h-3.5 shrink-0"></i>
               <strong id="session-outlet-label" class="truncate">-</strong>
             </span>
           </div>
-          <button type="button" onclick="openUserLoginSwitcher()" class="android-tap shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors">
+          <button type="button" onclick="openUserLoginSwitcher()" class="android-tap shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 transition-colors">
             <i data-lucide="users" class="w-3.5 h-3.5"></i>
             <span>Ganti</span>
           </button>
@@ -329,122 +355,122 @@
         <div class="space-y-5">
           
           <!-- Form Input Laporan Penjualan Harian -->
-          <div id="user-input-card" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-            <div class="p-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
-              <div class="flex items-center gap-2.5">
-                <div class="p-2 bg-white/15 rounded-xl backdrop-blur-sm">
+          <div id="user-input-card" class="bg-white rounded-2xl shadow-2xs border-2 border-slate-300 overflow-hidden">
+            <div class="p-4 bg-emerald-50 border-b-2 border-slate-200 text-slate-900">
+              <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-white rounded-xl border-2 border-emerald-300 text-emerald-700">
                   <i data-lucide="file-plus-2" class="w-5 h-5"></i>
                 </div>
                 <div>
-                  <h2 class="text-base font-bold">Input Laporan Penjualan</h2>
-                  <p class="text-[11px] text-emerald-100">Lengkapi data setoran harian outlet dengan teliti</p>
+                  <h2 class="text-base font-extrabold text-slate-900">Input Laporan Penjualan</h2>
+                  <p class="text-xs text-slate-600 font-medium">Lengkapi data setoran harian outlet dengan teliti</p>
                 </div>
               </div>
             </div>
 
-            <form id="user-sales-form" onsubmit="handleCreateSales(event)" class="p-4 space-y-3.5">
+            <form id="user-sales-form" onsubmit="handleCreateSales(event)" class="p-4 space-y-4">
               
               <!-- Tanggal Transaksi -->
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Transaksi <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-bold text-slate-800 mb-1.5">Tanggal Transaksi <span class="text-rose-600">*</span></label>
                 <div class="relative">
-                  <input type="date" id="input-date" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium text-slate-800" />
+                  <input type="date" id="input-date" required class="w-full px-3.5 py-2.5 text-sm bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-600 font-semibold text-slate-900" />
                 </div>
               </div>
 
               <!-- Nama Penyetor & Nama Outlet (Terkunci / Tidak Bisa Diedit) -->
-              <div class="grid grid-cols-1 gap-3">
+              <div class="grid grid-cols-1 gap-3.5">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penyetor <span class="text-slate-400 font-normal">(Terkunci)</span></label>
-                  <input type="text" id="input-depositor" placeholder="Ketik nama penyetor..." readonly aria-readonly="true" required class="w-full px-3.5 py-2.5 text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-600 font-medium cursor-not-allowed select-none focus:outline-none" />
+                  <label class="block text-xs font-bold text-slate-800 mb-1.5">Nama Penyetor <span class="text-slate-500 font-medium">(Otomatis Terkunci)</span></label>
+                  <input type="text" id="input-depositor" placeholder="Ketik nama penyetor..." readonly aria-readonly="true" required class="w-full px-3.5 py-2.5 text-sm bg-slate-100 border-2 border-slate-300 rounded-xl text-slate-700 font-semibold cursor-not-allowed select-none focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Outlet <span class="text-slate-400 font-normal">(Terkunci)</span></label>
-                  <input type="text" id="input-outlet" placeholder="Ketik nama outlet..." readonly aria-readonly="true" required class="w-full px-3.5 py-2.5 text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-600 font-medium cursor-not-allowed select-none focus:outline-none" />
+                  <label class="block text-xs font-bold text-slate-800 mb-1.5">Nama Outlet <span class="text-slate-500 font-medium">(Otomatis Terkunci)</span></label>
+                  <input type="text" id="input-outlet" placeholder="Ketik nama outlet..." readonly aria-readonly="true" required class="w-full px-3.5 py-2.5 text-sm bg-slate-100 border-2 border-slate-300 rounded-xl text-slate-700 font-semibold cursor-not-allowed select-none focus:outline-none" />
                 </div>
               </div>
 
               <!-- Penghasilan Cash & QRIS -->
-              <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-3">
+              <div class="p-4 rounded-2xl bg-emerald-50/60 border-2 border-emerald-200 space-y-3.5">
                 <div class="flex items-center justify-between">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
-                    <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+                  <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
                     <span>Bagian 1: Penghasilan</span>
                   </p>
-                  <span class="text-[10px] font-medium text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full">Cash + QRIS</span>
+                  <span class="text-[11px] font-bold text-emerald-800 bg-white border border-emerald-300 px-2.5 py-0.5 rounded-full">Cash + QRIS</span>
                 </div>
                 <div class="grid grid-cols-1 gap-3">
                   <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Penghasilan Cash <span class="text-rose-500">*</span></label>
+                    <label class="block text-xs font-bold text-slate-800 mb-1.5">Penghasilan Cash <span class="text-rose-600">*</span></label>
                     <div class="relative">
-                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
-                      <input type="text" inputmode="numeric" id="input-cash" placeholder="0" required oninput="handleCurrencyInput(this); calculateUserTotals();" class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-semibold text-slate-800 text-right" />
+                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-slate-500">Rp</span>
+                      <input type="text" inputmode="numeric" id="input-cash" placeholder="0" required oninput="handleCurrencyInput(this); calculateUserTotals();" class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-600 font-bold text-slate-900 text-right" />
                     </div>
                   </div>
                   <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Penghasilan QRIS <span class="text-rose-500">*</span></label>
+                    <label class="block text-xs font-bold text-slate-800 mb-1.5">Penghasilan QRIS <span class="text-rose-600">*</span></label>
                     <div class="relative">
-                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
-                      <input type="text" inputmode="numeric" id="input-qris" placeholder="0" required oninput="handleCurrencyInput(this); calculateUserTotals();" class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-semibold text-slate-800 text-right" />
+                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-slate-500">Rp</span>
+                      <input type="text" inputmode="numeric" id="input-qris" placeholder="0" required oninput="handleCurrencyInput(this); calculateUserTotals();" class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-600 font-bold text-slate-900 text-right" />
                     </div>
                   </div>
                 </div>
 
                 <!-- Total Penghasilan Highlight Box -->
-                <div class="p-3 rounded-xl bg-emerald-600 text-white flex items-center justify-between shadow-sm">
+                <div class="p-3.5 rounded-xl bg-white border-2 border-emerald-400 text-slate-900 flex items-center justify-between">
                   <div>
-                    <span class="text-xs font-semibold text-emerald-50 block">Total Penghasilan</span>
-                    <span class="text-[10px] text-emerald-200">Akumulasi Cash + QRIS</span>
+                    <span class="text-xs font-extrabold text-emerald-900 block">Total Penghasilan</span>
+                    <span class="text-[11px] font-medium text-slate-500">Akumulasi Cash + QRIS</span>
                   </div>
-                  <span id="calc-total-income" class="text-lg font-extrabold tracking-tight">Rp 0</span>
+                  <span id="calc-total-income" class="text-lg font-extrabold text-emerald-700 tracking-tight">Rp 0</span>
                 </div>
               </div>
 
               <!-- Housebank & Pengeluaran Operasional -->
-              <div class="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-3">
+              <div class="p-4 rounded-2xl bg-amber-50/60 border-2 border-amber-200 space-y-3.5">
                 <div class="flex items-center justify-between">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
-                    <i data-lucide="safe" class="w-3.5 h-3.5"></i>
+                  <p class="text-xs font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                    <i data-lucide="safe" class="w-4 h-4"></i>
                     <span>Bagian 2: Housebank & Pengeluaran</span>
                   </p>
-                  <span class="text-[10px] font-medium text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Terpisah</span>
+                  <span class="text-[11px] font-bold text-amber-900 bg-white border border-amber-300 px-2.5 py-0.5 rounded-full">Terpisah</span>
                 </div>
                 
                 <div class="grid grid-cols-1 gap-3">
                   <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Housebank / Kas Awal</label>
+                    <label class="block text-xs font-bold text-slate-800 mb-1.5">Housebank / Kas Awal</label>
                     <div class="relative">
-                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
-                      <input type="text" inputmode="numeric" id="input-housebank" placeholder="0" oninput="handleCurrencyInput(this); calculateUserTotals();" class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 font-semibold text-slate-800 text-right" />
+                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-slate-500">Rp</span>
+                      <input type="text" inputmode="numeric" id="input-housebank" placeholder="0" oninput="handleCurrencyInput(this); calculateUserTotals();" class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600 font-bold text-slate-900 text-right" />
                     </div>
                   </div>
                   <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pengeluaran Operasional</label>
+                    <label class="block text-xs font-bold text-slate-800 mb-1.5">Pengeluaran Operasional</label>
                     <div class="relative">
-                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
-                      <input type="text" inputmode="numeric" id="input-expense" placeholder="0" oninput="handleCurrencyInput(this); calculateUserTotals();" class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 font-semibold text-rose-600 text-right" />
+                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-slate-500">Rp</span>
+                      <input type="text" inputmode="numeric" id="input-expense" placeholder="0" oninput="handleCurrencyInput(this); calculateUserTotals();" class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600 font-bold text-rose-600 text-right" />
                     </div>
                   </div>
                 </div>
 
                 <!-- Keterangan Pengeluaran -->
                 <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Pengeluaran <span class="text-slate-400 font-normal">(Opsional)</span></label>
-                  <input type="text" id="input-expense-note" placeholder="Contoh: Beli es batu, plastik, gas LPG..." class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500" />
+                  <label class="block text-xs font-bold text-slate-800 mb-1.5">Keterangan Pengeluaran <span class="text-slate-500 font-medium">(Opsional)</span></label>
+                  <input type="text" id="input-expense-note" placeholder="Contoh: Beli es batu, plastik, gas LPG..." class="w-full px-3.5 py-2.5 text-sm bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600 text-slate-900" />
                 </div>
 
                 <!-- Total Housebank Highlight Box -->
-                <div class="p-3 rounded-xl bg-slate-900 text-white flex items-center justify-between shadow-inner">
+                <div class="p-3.5 rounded-xl bg-white border-2 border-amber-400 text-slate-900 flex items-center justify-between">
                   <div>
-                    <span class="text-xs font-semibold text-slate-100 block">Total Housebank</span>
-                    <span class="text-[10px] text-slate-400">Housebank - Pengeluaran</span>
+                    <span class="text-xs font-extrabold text-amber-950 block">Total Housebank</span>
+                    <span class="text-[11px] font-medium text-slate-500">Housebank - Pengeluaran</span>
                   </div>
-                  <span id="calc-total-housebank" class="text-base font-extrabold text-amber-400">Rp 0</span>
+                  <span id="calc-total-housebank" class="text-base font-extrabold text-amber-800">Rp 0</span>
                 </div>
               </div>
 
               <!-- Submit Button -->
-              <button type="submit" id="btn-submit-sales" class="android-tap w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm rounded-2xl shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+              <button type="submit" id="btn-submit-sales" class="android-tap w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2">
                 <i data-lucide="send" class="w-4 h-4"></i>
                 <span>Simpan & Kirim Laporan</span>
               </button>
@@ -453,27 +479,27 @@
 
           <!-- Riwayat Laporan User -->
           <div id="user-history-card" class="space-y-3">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4">
+            <div class="bg-white rounded-2xl shadow-2xs border-2 border-slate-300 p-4">
               <div class="flex flex-col gap-3 mb-4">
                 <div>
-                  <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
                     <i data-lucide="history" class="w-5 h-5 text-emerald-600"></i>
                     Riwayat Laporan Penjualan Saya
                   </h2>
-                  <p class="text-[11px] text-slate-500 mt-0.5">Khusus riwayat laporan Anda. Klik <strong class="text-slate-700">Ajukan Edit</strong> jika ada perubahan.</p>
+                  <p class="text-xs text-slate-600 mt-0.5">Khusus riwayat laporan Anda. Klik <strong class="text-slate-900">Ajukan Edit</strong> jika ada perubahan.</p>
                 </div>
                 <div class="relative w-full">
-                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                  <input type="text" id="user-search-input" oninput="renderUserHistory()" placeholder="Cari tanggal / outlet / penyetor..." class="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="user-search-input" oninput="renderUserHistory()" placeholder="Cari tanggal / outlet / penyetor..." class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-600 text-slate-900" />
                 </div>
               </div>
 
               <!-- List Container -->
               <div id="user-history-list" class="space-y-3 max-h-[600px] overflow-y-auto pr-0.5">
                 <!-- Populated dynamically via JS -->
-                <div class="text-center py-12 text-slate-400">
-                  <i data-lucide="loader-2" class="w-8 h-8 mx-auto animate-spin mb-2 text-emerald-500"></i>
-                  <p class="text-sm">Memuat riwayat laporan...</p>
+                <div class="text-center py-12 text-slate-500">
+                  <i data-lucide="loader-2" class="w-8 h-8 mx-auto animate-spin mb-2 text-emerald-600"></i>
+                  <p class="text-sm font-medium">Memuat riwayat laporan...</p>
                 </div>
               </div>
             </div>
@@ -489,27 +515,27 @@
       <section id="portal-admin-view" class="hidden space-y-5">
         
         <!-- Checker Header & Navigation Tabs -->
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div class="bg-white p-4 rounded-2xl shadow-2xs border-2 border-slate-300 space-y-3.5">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h1 id="checker-dashboard-title" class="text-lg font-bold text-slate-900">Dashboard Checker Penjualan</h1>
-              <p id="checker-dashboard-subtitle" class="text-[11px] text-slate-500 mt-0.5">Pantau arus kas outlet, persetujuan edit, dan ekspor Excel.</p>
+              <h1 id="checker-dashboard-title" class="text-lg font-extrabold text-slate-900">Dashboard Checker Penjualan</h1>
+              <p id="checker-dashboard-subtitle" class="text-xs text-slate-600 mt-0.5 font-medium">Pantau arus kas outlet, persetujuan edit, dan ekspor Excel.</p>
             </div>
-            <span id="checker-access-mode-pill" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200">FULL AKSES</span>
+            <span id="checker-access-mode-pill" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-300">FULL AKSES</span>
           </div>
 
           <!-- Sub-navigation Tabs -->
-          <div id="checker-tabs-container" class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
-            <button type="button" onclick="switchAdminTab('sales')" id="tab-btn-sales" class="admin-tab-btn px-2 py-2 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 bg-white text-blue-700 shadow-sm">
+          <div id="checker-tabs-container" class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-xl border-2 border-slate-200">
+            <button type="button" onclick="switchAdminTab('sales')" id="tab-btn-sales" class="admin-tab-btn px-2 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-sky-700 border border-slate-300 shadow-2xs">
               <i data-lucide="table" class="w-3.5 h-3.5 shrink-0"></i>
               <span class="truncate">Penjualan</span>
             </button>
-            <button type="button" onclick="switchAdminTab('approvals')" id="tab-btn-approvals" class="admin-tab-btn px-2 py-2 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 text-slate-600 hover:text-slate-900">
+            <button type="button" onclick="switchAdminTab('approvals')" id="tab-btn-approvals" class="admin-tab-btn px-2 py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900">
               <i data-lucide="git-pull-request" class="w-3.5 h-3.5 shrink-0"></i>
               <span class="truncate">Persetujuan</span>
               <span id="pending-approval-badge" class="hidden px-1.5 py-0.2 text-[10px] font-bold bg-amber-500 text-white rounded-full">0</span>
             </button>
-            <button type="button" onclick="switchAdminTab('logs')" id="tab-btn-logs" class="admin-tab-btn px-2 py-2 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 text-slate-600 hover:text-slate-900">
+            <button type="button" onclick="switchAdminTab('logs')" id="tab-btn-logs" class="admin-tab-btn px-2 py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900">
               <i data-lucide="scroll-text" class="w-3.5 h-3.5 shrink-0"></i>
               <span class="truncate">Log</span>
             </button>
@@ -520,13 +546,13 @@
         <div id="admin-tab-sales" class="space-y-4">
           
           <!-- Filter & Search Bar + Export Excel -->
-          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
-              <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full truncate">
+          <div class="bg-white p-4 rounded-2xl shadow-2xs border-2 border-slate-300 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-slate-100">
+              <div class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-800 bg-sky-50 border border-sky-300 px-3 py-1 rounded-full truncate">
                 <i data-lucide="calendar-check" class="w-3.5 h-3.5 shrink-0"></i>
                 <span id="admin-today-indicator" class="truncate">Laporan Hari Ini</span>
               </div>
-              <button type="button" onclick="showOnlyTodayAdmin()" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 shrink-0">
+              <button type="button" onclick="showOnlyTodayAdmin()" class="text-xs font-bold text-sky-700 hover:text-sky-800 underline shrink-0">
                 Hari Ini
               </button>
             </div>
@@ -535,32 +561,32 @@
               <!-- Start & End Date -->
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Tanggal</label>
-                  <input type="date" id="filter-start-date" onchange="applyAdminFilters()" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Dari Tanggal</label>
+                  <input type="date" id="filter-start-date" onchange="applyAdminFilters()" class="w-full px-2.5 py-2 text-xs bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/25 focus:border-sky-600 font-semibold text-slate-900" />
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
-                  <input type="date" id="filter-end-date" onchange="applyAdminFilters()" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Sampai Tanggal</label>
+                  <input type="date" id="filter-end-date" onchange="applyAdminFilters()" class="w-full px-2.5 py-2 text-xs bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/25 focus:border-sky-600 font-semibold text-slate-900" />
                 </div>
               </div>
 
               <!-- Search Outlet / Penyetor -->
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cari Outlet / Penyetor</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Cari Outlet / Penyetor</label>
                 <div class="relative">
-                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                  <input type="text" id="filter-search-text" oninput="applyAdminFilters()" placeholder="Ketik outlet atau nama..." class="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="filter-search-text" oninput="applyAdminFilters()" placeholder="Ketik outlet atau nama..." class="w-full pl-9 pr-3 py-2.5 text-xs bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/25 focus:border-sky-600 text-slate-900" />
                 </div>
               </div>
 
               <!-- Action Buttons: Reset & Download Excel -->
               <div class="flex items-center gap-2 pt-0.5">
-                <button type="button" onclick="resetAdminFilters()" class="android-tap px-3 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl border border-slate-200 transition-colors flex items-center justify-center gap-1.5" title="Reset Filter">
+                <button type="button" onclick="resetAdminFilters()" class="android-tap px-3.5 py-2.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl border-2 border-slate-300 transition-colors flex items-center justify-center gap-1.5" title="Reset Filter">
                   <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                   <span>Reset</span>
                 </button>
-                <button type="button" onclick="exportToExcel()" class="android-tap flex-1 px-3.5 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-1.5">
+                <button type="button" onclick="exportToExcel()" class="android-tap flex-1 px-3.5 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-2xs transition-colors flex items-center justify-center gap-1.5">
                   <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                   <span>Download Excel</span>
                 </button>
@@ -568,82 +594,82 @@
             </div>
           </div>
 
-          <!-- KPI Summary Cards -->
+          <!-- KPI Summary Cards (Soft Pastel Cards with Crisp Borders) -->
           <div class="grid grid-cols-2 gap-3">
             <!-- Kartu 1: Total Cash -->
-            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-200/80">
+            <div class="bg-white p-3.5 rounded-2xl shadow-2xs border-2 border-emerald-300">
               <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-semibold text-emerald-700">Total Cash</span>
-                <div class="p-1 bg-emerald-50 text-emerald-600 rounded-lg">
-                  <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
+                <span class="text-xs font-bold text-emerald-800">Total Cash</span>
+                <div class="p-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-lg">
+                  <i data-lucide="banknote" class="w-4 h-4"></i>
                 </div>
               </div>
-              <div id="kpi-total-cash" class="text-sm font-bold text-slate-900 truncate">Rp 0</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">Tunai</div>
+              <div id="kpi-total-cash" class="text-sm font-extrabold text-slate-900 truncate">Rp 0</div>
+              <div class="text-[11px] font-medium text-slate-500 mt-0.5">Tunai</div>
             </div>
 
             <!-- Kartu 2: Total QRIS -->
-            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-200/80">
+            <div class="bg-white p-3.5 rounded-2xl shadow-2xs border-2 border-sky-300">
               <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-semibold text-emerald-700">Total QRIS</span>
-                <div class="p-1 bg-purple-50 text-purple-600 rounded-lg">
-                  <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                <span class="text-xs font-bold text-sky-800">Total QRIS</span>
+                <div class="p-1.5 bg-sky-50 border border-sky-200 text-sky-700 rounded-lg">
+                  <i data-lucide="qr-code" class="w-4 h-4"></i>
                 </div>
               </div>
-              <div id="kpi-total-qris" class="text-sm font-bold text-slate-900 truncate">Rp 0</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">Non-Tunai</div>
+              <div id="kpi-total-qris" class="text-sm font-extrabold text-slate-900 truncate">Rp 0</div>
+              <div class="text-[11px] font-medium text-slate-500 mt-0.5">Non-Tunai</div>
             </div>
 
             <!-- Kartu 3: Total Penghasilan -->
-            <div class="col-span-2 bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-sm">
+            <div class="col-span-2 bg-emerald-50/80 border-2 border-emerald-400 text-slate-900 p-4 rounded-2xl shadow-2xs">
               <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-semibold text-emerald-100">Total Penghasilan</span>
-                <div class="p-1.5 bg-white/15 rounded-lg">
+                <span class="text-xs font-extrabold text-emerald-900 uppercase tracking-wide">Total Penghasilan</span>
+                <div class="p-1.5 bg-white border border-emerald-300 text-emerald-700 rounded-lg">
                   <i data-lucide="trending-up" class="w-4 h-4"></i>
                 </div>
               </div>
-              <div id="kpi-total-income" class="text-lg font-extrabold tracking-tight">Rp 0</div>
-              <div class="text-[11px] text-emerald-100 mt-0.5">Akumulasi Total Cash + Total QRIS</div>
+              <div id="kpi-total-income" class="text-xl font-extrabold text-emerald-800 tracking-tight">Rp 0</div>
+              <div class="text-xs font-medium text-slate-600 mt-0.5">Akumulasi Total Cash + Total QRIS</div>
             </div>
 
             <!-- Kartu 4: Total Housebank -->
-            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-amber-200/80">
+            <div class="bg-white p-3.5 rounded-2xl shadow-2xs border-2 border-amber-300">
               <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-semibold text-amber-800">Housebank</span>
-                <div class="p-1 bg-amber-50 text-amber-600 rounded-lg">
-                  <i data-lucide="safe" class="w-3.5 h-3.5"></i>
+                <span class="text-xs font-bold text-amber-900">Housebank</span>
+                <div class="p-1.5 bg-amber-50 border border-amber-200 text-amber-700 rounded-lg">
+                  <i data-lucide="safe" class="w-4 h-4"></i>
                 </div>
               </div>
-              <div id="kpi-total-housebank" class="text-sm font-bold text-slate-900 truncate">Rp 0</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">Kas Awal</div>
+              <div id="kpi-total-housebank" class="text-sm font-extrabold text-slate-900 truncate">Rp 0</div>
+              <div class="text-[11px] font-medium text-slate-500 mt-0.5">Kas Awal</div>
             </div>
 
             <!-- Kartu 5: Total Pengeluaran -->
-            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-amber-200/80">
+            <div class="bg-white p-3.5 rounded-2xl shadow-2xs border-2 border-rose-300">
               <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-semibold text-rose-700">Pengeluaran</span>
-                <div class="p-1 bg-rose-50 text-rose-600 rounded-lg">
-                  <i data-lucide="arrow-down-circle" class="w-3.5 h-3.5"></i>
+                <span class="text-xs font-bold text-rose-800">Pengeluaran</span>
+                <div class="p-1.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg">
+                  <i data-lucide="arrow-down-circle" class="w-4 h-4"></i>
                 </div>
               </div>
-              <div id="kpi-total-expense" class="text-sm font-bold text-rose-600 truncate">Rp 0</div>
-              <div class="text-[10px] text-slate-500 mt-0.5 truncate">HB Net: <strong id="kpi-total-hb-net" class="text-slate-800">Rp 0</strong></div>
+              <div id="kpi-total-expense" class="text-sm font-extrabold text-rose-700 truncate">Rp 0</div>
+              <div class="text-[11px] font-medium text-slate-600 mt-0.5 truncate">HB Net: <strong id="kpi-total-hb-net" class="text-slate-900">Rp 0</strong></div>
             </div>
           </div>
 
           <!-- Grafik Pertumbuhan per Outlet -->
-          <div id="outlet-growth-card" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <div id="outlet-growth-card" class="bg-white p-4 rounded-2xl shadow-2xs border-2 border-slate-300">
             <div class="space-y-2.5 mb-3">
               <div>
-                <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
-                  <i data-lucide="line-chart" class="w-4 h-4 text-blue-600"></i>
+                <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                  <i data-lucide="line-chart" class="w-4 h-4 text-sky-600"></i>
                   <span>Grafik Pertumbuhan per Outlet</span>
                 </h3>
-                <p id="outlet-growth-subtitle" class="text-[11px] text-slate-500 mt-0.5">Perbandingan capaian & pergerakan tiap outlet sesuai filter aktif</p>
+                <p id="outlet-growth-subtitle" class="text-xs text-slate-600 mt-0.5">Perbandingan capaian & pergerakan tiap outlet sesuai filter aktif</p>
               </div>
               <div class="flex items-center gap-2">
-                <label for="outlet-growth-metric" class="text-xs font-semibold text-slate-600 shrink-0">Metrik:</label>
-                <select id="outlet-growth-metric" onchange="renderOutletGrowthChart()" class="w-full px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800">
+                <label for="outlet-growth-metric" class="text-xs font-bold text-slate-700 shrink-0">Metrik:</label>
+                <select id="outlet-growth-metric" onchange="renderOutletGrowthChart()" class="w-full px-3 py-2 text-xs font-bold bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/25 focus:border-sky-600 text-slate-900">
                   <option value="totalIncome">Total Penghasilan</option>
                   <option value="cash">Cash</option>
                   <option value="qris">QRIS</option>
@@ -657,41 +683,37 @@
           </div>
 
           <!-- Sales Data Table -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="bg-white rounded-2xl shadow-2xs border-2 border-slate-300 overflow-hidden">
+            <div class="px-4 py-3.5 border-b-2 border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
               <div class="flex items-center gap-3">
-                <h3 class="font-bold text-sm sm:text-base text-slate-800">Rincian Laporan Hasil Penjualan</h3>
-                <div class="hidden sm:flex items-center gap-2 text-[11px]">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">Grup Penghasilan</span>
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-medium">Grup Housebank & Pengeluaran</span>
-                </div>
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Rincian Laporan Hasil Penjualan</h3>
               </div>
-              <span id="admin-table-count" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">0 data</span>
+              <span id="admin-table-count" class="text-xs font-bold text-slate-700 bg-white border border-slate-300 px-2.5 py-1 rounded-full">0 data</span>
             </div>
 
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider">
-                    <th colspan="2" class="py-2 px-4 bg-slate-50 text-slate-500 border-r border-slate-200">Identitas Laporan</th>
-                  <th colspan="3" class="py-2 px-4 bg-emerald-50/90 text-emerald-800 text-center border-r border-emerald-200">Kelompok Penghasilan</th>
-                  <th colspan="3" class="py-2 px-4 bg-amber-50/90 text-amber-900 text-center border-r border-amber-200">Kelompok Housebank & Pengeluaran</th>
-                  <th id="admin-th-control-group" colspan="2" class="py-2 px-4 bg-slate-50 text-slate-500 text-center">Kontrol</th>
-                </tr>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                  <th class="py-3 px-4">Tanggal</th>
-                  <th class="py-3 px-4 border-r border-slate-200">Outlet & Penyetor</th>
-                  <th class="py-3 px-4 text-right bg-emerald-50/40 text-emerald-900">Cash</th>
-                  <th class="py-3 px-4 text-right bg-emerald-50/40 text-emerald-900">QRIS</th>
-                  <th class="py-3 px-4 text-right bg-emerald-100/60 text-emerald-950 border-r border-emerald-200">Total Penghasilan</th>
-                  <th class="py-3 px-4 text-right bg-amber-50/40 text-amber-900">Housebank</th>
-                  <th class="py-3 px-4 text-right bg-amber-50/40 text-amber-900">Pengeluaran</th>
-                  <th class="py-3 px-4 text-right bg-amber-100/60 text-amber-950 border-r border-amber-200">Total Housebank</th>
-                  <th class="admin-th-control-col py-3 px-4 text-center">Status</th>
-                  <th class="admin-th-control-col py-3 px-4 text-center">Aksi</th>
-                </tr>
-              </thead>
-                <tbody id="admin-sales-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                  <tr class="border-b-2 border-slate-300 text-[11px] font-extrabold uppercase tracking-wider">
+                    <th colspan="2" class="py-2.5 px-4 bg-slate-100 text-slate-800 border-r-2 border-slate-300">Identitas Laporan</th>
+                    <th colspan="3" class="py-2.5 px-4 bg-emerald-50 text-emerald-900 text-center border-r-2 border-slate-300">Kelompok Penghasilan</th>
+                    <th colspan="3" class="py-2.5 px-4 bg-amber-50 text-amber-950 text-center border-r-2 border-slate-300">Kelompok Housebank & Pengeluaran</th>
+                    <th id="admin-th-control-group" colspan="2" class="py-2.5 px-4 bg-slate-100 text-slate-800 text-center">Kontrol</th>
+                  </tr>
+                  <tr class="bg-slate-50 border-b-2 border-slate-300 text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
+                    <th class="py-3 px-4">Tanggal</th>
+                    <th class="py-3 px-4 border-r-2 border-slate-300">Outlet & Penyetor</th>
+                    <th class="py-3 px-4 text-right bg-emerald-50/50 text-emerald-950">Cash</th>
+                    <th class="py-3 px-4 text-right bg-emerald-50/50 text-emerald-950">QRIS</th>
+                    <th class="py-3 px-4 text-right bg-emerald-100/70 text-emerald-950 border-r-2 border-slate-300">Total Penghasilan</th>
+                    <th class="py-3 px-4 text-right bg-amber-50/50 text-amber-950">Housebank</th>
+                    <th class="py-3 px-4 text-right bg-amber-50/50 text-amber-950">Pengeluaran</th>
+                    <th class="py-3 px-4 text-right bg-amber-100/70 text-amber-950 border-r-2 border-slate-300">Total Housebank</th>
+                    <th class="admin-th-control-col py-3 px-4 text-center">Status</th>
+                    <th class="admin-th-control-col py-3 px-4 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-sales-tbody" class="divide-y divide-slate-200 text-xs sm:text-sm">
                   <!-- Rendered dynamically -->
                 </tbody>
               </table>
@@ -701,13 +723,13 @@
 
         <!-- TAB 2: PERSETUJUAN EDIT DATA (APPROVAL WORKFLOW) -->
         <div id="admin-tab-approvals" class="hidden space-y-4">
-          <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-2xs border-2 border-slate-300">
             <div class="flex items-center justify-between mb-5">
               <div>
-                <h2 class="text-base sm:text-lg font-bold text-slate-900">Pengajuan Perubahan Data (Approval)</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Tinjau perbandingan data lama dan data baru sebelum menyetujui perubahan.</p>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Pengajuan Perubahan Data (Approval)</h2>
+                <p class="text-xs text-slate-600 mt-0.5">Tinjau perbandingan data lama dan data baru sebelum menyetujui perubahan.</p>
               </div>
-              <span id="approval-summary-count" class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-800">0 Menunggu</span>
+              <span id="approval-summary-count" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">0 Menunggu</span>
             </div>
 
             <div id="admin-approvals-list" class="space-y-4">
@@ -718,14 +740,14 @@
 
         <!-- TAB 3: LOG AKTIVITAS (AUDIT TRAIL) -->
         <div id="admin-tab-logs" class="hidden space-y-4">
-          <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-2xs border-2 border-slate-300">
             <div class="flex items-center justify-between mb-5">
               <div>
-                <h2 class="text-base sm:text-lg font-bold text-slate-900">Log Aktivitas Sistem (Audit Trail)</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Rekam jejak kronologis setiap input, pengajuan edit, persetujuan, dan ekspor laporan.</p>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Log Aktivitas Sistem (Audit Trail)</h2>
+                <p class="text-xs text-slate-600 mt-0.5">Rekam jejak kronologis setiap input, pengajuan edit, persetujuan, dan ekspor laporan.</p>
               </div>
-              <span class="text-xs text-slate-400 flex items-center gap-1">
-                <i data-lucide="shield" class="w-3.5 h-3.5 text-blue-500"></i>
+              <span class="text-xs font-semibold text-slate-600 flex items-center gap-1">
+                <i data-lucide="shield" class="w-3.5 h-3.5 text-sky-600"></i>
                 Tercatat Otomatis
               </span>
             </div>
@@ -740,31 +762,31 @@
 
     </main>
 
-    <!-- Android Bottom Navigation Bar -->
-    <nav id="android-bottom-nav" class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg">
+    <!-- Android Bottom Navigation Bar (Clean White & Crisp Top Border) -->
+    <nav id="android-bottom-nav" class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t-2 border-slate-300 shadow-sm">
       <div id="bottom-nav-user" class="max-w-[480px] mx-auto grid grid-cols-2 h-16 px-2 items-center">
-        <button type="button" onclick="scrollToUserSection('user-input-card', 'bnav-user-input')" id="bnav-user-input" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-emerald-600 font-semibold transition-colors">
+        <button type="button" onclick="scrollToUserSection('user-input-card', 'bnav-user-input')" id="bnav-user-input" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-emerald-700 font-bold transition-colors">
           <i data-lucide="file-plus-2" class="w-5 h-5"></i>
-          <span class="text-[11px]">Input Data</span>
+          <span class="text-xs">Input Data</span>
         </button>
-        <button type="button" onclick="scrollToUserSection('user-history-card', 'bnav-user-history')" id="bnav-user-history" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-500 font-medium transition-colors">
+        <button type="button" onclick="scrollToUserSection('user-history-card', 'bnav-user-history')" id="bnav-user-history" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-600 font-semibold transition-colors">
           <i data-lucide="history" class="w-5 h-5"></i>
-          <span class="text-[11px]">Riwayat Saya</span>
+          <span class="text-xs">Riwayat Saya</span>
         </button>
       </div>
 
       <div id="bottom-nav-admin" class="hidden max-w-[480px] mx-auto grid grid-cols-3 h-16 px-2 items-center">
-        <button type="button" onclick="switchAdminTab('sales'); syncAndroidBottomNav('sales')" id="bnav-admin-sales" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-blue-600 font-semibold transition-colors">
+        <button type="button" onclick="switchAdminTab('sales'); syncAndroidBottomNav('sales')" id="bnav-admin-sales" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-sky-700 font-bold transition-colors">
           <i data-lucide="table" class="w-5 h-5"></i>
-          <span class="text-[10px]">Penjualan</span>
+          <span class="text-[11px]">Penjualan</span>
         </button>
-        <button type="button" onclick="switchAdminTab('approvals'); syncAndroidBottomNav('approvals')" id="bnav-admin-approvals" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-500 font-medium transition-colors">
+        <button type="button" onclick="switchAdminTab('approvals'); syncAndroidBottomNav('approvals')" id="bnav-admin-approvals" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-600 font-semibold transition-colors">
           <i data-lucide="git-pull-request" class="w-5 h-5"></i>
-          <span class="text-[10px]">Persetujuan</span>
+          <span class="text-[11px]">Persetujuan</span>
         </button>
-        <button type="button" onclick="switchAdminTab('logs'); syncAndroidBottomNav('logs')" id="bnav-admin-logs" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-500 font-medium transition-colors">
+        <button type="button" onclick="switchAdminTab('logs'); syncAndroidBottomNav('logs')" id="bnav-admin-logs" class="android-tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-600 font-semibold transition-colors">
           <i data-lucide="scroll-text" class="w-5 h-5"></i>
-          <span class="text-[10px]">Log</span>
+          <span class="text-[11px]">Log</span>
         </button>
       </div>
     </nav>
@@ -1424,8 +1446,8 @@
 
         badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> PENYETOR`;
-        navIcon.className = "w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 text-slate-950 flex items-center justify-center shadow-md shadow-emerald-500/30";
-        navIcon.innerHTML = `<i data-lucide="scan-face" class="w-5 h-5"></i>`;
+        navIcon.className = "flex items-center justify-center shrink-0";
+        navIcon.innerHTML = `<svg viewBox="0 0 60 50" class="w-6 h-5 -mr-1 text-amber-500 shrink-0" fill="none"><path d="M58 32 C42 32, 24 23, 6 8 C15 20, 29 28, 54 35 Z" fill="#eab308" /><path d="M55 37 C40 38, 26 32, 12 20 C21 30, 34 35, 52 39 Z" fill="#d97706" opacity="0.85" /></svg><img src="evren logo.jfif" onerror="this.onerror=null; this.outerHTML='<svg viewBox=\\'0 0 120 120\\' class=\\'w-10 h-10 shrink-0\\'><path d=\\'M28 63 L58 32 L88 63 L84 65 L58 40 L32 65 Z\\' fill=\\'#0f172a\\'/><rect x=\\'66\\' y=\\'34\\' width=\\'6\\' height=\\'15\\' fill=\\'#0f172a\\'/><circle cx=\\'58\\' cy=\\'53\\' r=\\'6.5\\' fill=\\'#84cc16\\'/><path d=\\'M44 54 Q56 49 63 56 Q68 64 56 75 Q62 63 56 58 Q49 55 44 54 Z\\' fill=\\'#84cc16\\'/><circle cx=\\'46\\' cy=\\'69\\' r=\\'6.5\\' fill=\\'#f97316\\'/><path d=\\'M44 74 Q54 81 71 72 Q58 84 43 79 Z\\' fill=\\'#f97316\\'/></svg>';" alt="Logo Evren House" class="w-10 h-10 object-contain shrink-0" /><svg viewBox="0 0 60 50" class="w-6 h-5 -ml-1 text-amber-500 shrink-0" fill="none"><path d="M2 32 C18 32, 36 23, 54 8 C45 20, 31 28, 6 35 Z" fill="#eab308" /><path d="M5 37 C20 38, 34 32, 48 20 C39 30, 26 35, 8 39 Z" fill="#d97706" opacity="0.85" /></svg>`;
         switchBtnText.textContent = "Checker";
       } else {
         document.getElementById('portal-user-view').classList.add('hidden');
@@ -1437,8 +1459,8 @@
         const roleLabel = isSalesOnlyChecker() ? 'CHECKER • PENJUALAN' : 'ADMIN • FULL AKSES';
         badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40";
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span> ${roleLabel}`;
-        navIcon.className = "w-9 h-9 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-500 text-slate-950 flex items-center justify-center shadow-md shadow-cyan-500/30";
-        navIcon.innerHTML = `<i data-lucide="shield-ellipsis" class="w-5 h-5"></i>`;
+        navIcon.className = "flex items-center justify-center shrink-0";
+        navIcon.innerHTML = `<svg viewBox="0 0 60 50" class="w-6 h-5 -mr-1 text-amber-500 shrink-0" fill="none"><path d="M58 32 C42 32, 24 23, 6 8 C15 20, 29 28, 54 35 Z" fill="#eab308" /><path d="M55 37 C40 38, 26 32, 12 20 C21 30, 34 35, 52 39 Z" fill="#d97706" opacity="0.85" /></svg><img src="evren logo.jfif" onerror="this.onerror=null; this.outerHTML='<svg viewBox=\\'0 0 120 120\\' class=\\'w-10 h-10 shrink-0\\'><path d=\\'M28 63 L58 32 L88 63 L84 65 L58 40 L32 65 Z\\' fill=\\'#0f172a\\'/><rect x=\\'66\\' y=\\'34\\' width=\\'6\\' height=\\'15\\' fill=\\'#0f172a\\'/><circle cx=\\'58\\' cy=\\'53\\' r=\\'6.5\\' fill=\\'#84cc16\\'/><path d=\\'M44 54 Q56 49 63 56 Q68 64 56 75 Q62 63 56 58 Q49 55 44 54 Z\\' fill=\\'#84cc16\\'/><circle cx=\\'46\\' cy=\\'69\\' r=\\'6.5\\' fill=\\'#f97316\\'/><path d=\\'M44 74 Q54 81 71 72 Q58 84 43 79 Z\\' fill=\\'#f97316\\'/></svg>';" alt="Logo Evren House" class="w-10 h-10 object-contain shrink-0" /><svg viewBox="0 0 60 50" class="w-6 h-5 -ml-1 text-amber-500 shrink-0" fill="none"><path d="M2 32 C18 32, 36 23, 54 8 C45 20, 31 28, 6 35 Z" fill="#eab308" /><path d="M5 37 C20 38, 34 32, 48 20 C39 30, 26 35, 8 39 Z" fill="#d97706" opacity="0.85" /></svg>`;
         switchBtnText.textContent = "Penyetor";
       }
 
